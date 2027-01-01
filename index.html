@@ -295,7 +295,6 @@ function buildMessage(){
     if (l.note) s += " " + l.note;
     lines.push(s);
   });
-  lines.push("合計 $" + t.total);
   return lines.join("\n");
 }
 function waLink(){
