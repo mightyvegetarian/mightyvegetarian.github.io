@@ -21,11 +21,11 @@ button:disabled{opacity:.5;cursor:wait}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:14px;color:#5d6f60}
-td.code{width:110px}td.price{width:100px}td.cat{width:170px}td.img{width:190px}td.del{width:76px}
+td.code{width:100px}td.price{width:90px}td.cat{width:150px}td.img{width:170px}td.en{min-width:220px}td.desc{min-width:220px}td.del{width:76px}
 .cat-toggle{display:inline-flex;gap:8px;align-items:center;background:#e6f4ea;border-radius:999px;padding:8px 14px;margin:4px;font-weight:700}
 .cat-toggle input{width:22px;height:22px;min-height:0}
 #msg{font-weight:700;min-height:24px}
-@media(max-width:760px){table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:2px solid var(--line);padding:10px 0}td.code,td.price,td.cat,td.img,td.del{width:auto}}
+@media(max-width:760px){table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:2px solid var(--line);padding:10px 0}td.code,td.price,td.cat,td.img,td.en,td.desc,td.del{width:auto;min-width:0}}
 </style>
 </head>
 <body>
@@ -49,7 +49,7 @@ td.code{width:110px}td.price{width:100px}td.cat{width:170px}td.img{width:190px}t
 <section class="card" id="adminCard" hidden>
   <h1>餐牌後台</h1>
   <p id="whoami"></p>
-  <p>改餸名、價錢、編號、分類、相片路徑；分類開關控制客人見唔見到（例如火鍋開返）。改完撳儲存先會同步去客人頁。</p>
+  <p>改餸名、英文名、價錢、編號、分類、相片路徑、套餐內容中英文；分類開關控制客人見唔見到（例如火鍋開返）。改完撳儲存先會同步去客人頁。</p>
   <h2>分類開關（剔 = 客人見到）</h2>
   <div id="catToggles"></div>
   <h2>餸菜</h2>
@@ -64,7 +64,7 @@ td.code{width:110px}td.price{width:100px}td.cat{width:170px}td.img{width:190px}t
   </div>
   <p id="msg"></p>
   <table>
-    <thead><tr><th>編號</th><th>菜名</th><th>價錢 $</th><th>分類</th><th>相片路徑（可留空）</th><th></th></tr></thead>
+    <thead><tr><th>編號</th><th>菜名</th><th>英文名 EN</th><th>價錢 $</th><th>分類</th><th>相片路徑（可留空）</th><th>內容（中文，可留空）</th><th>內容 EN（可留空）</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <div class="row" style="margin-top:12px">
@@ -174,9 +174,12 @@ function render(){
     return "<tr data-i='"+i+"'>"+
       "<td class='code'><input data-f='code' value='"+esc(it.code)+"' aria-label='編號'></td>"+
       "<td><input data-f='name' value='"+esc(it.name)+"' aria-label='菜名'></td>"+
+      "<td class='en'><input data-f='en' value='"+esc(it.en||"")+"' aria-label='英文名'></td>"+
       "<td class='price'><input data-f='price' type='number' min='0' step='1' value='"+esc(it.price)+"' aria-label='價錢'></td>"+
       "<td class='cat'><input data-f='cat' value='"+esc(it.cat)+"' list='catList' aria-label='分類'></td>"+
       "<td class='img'><input data-f='img' value='"+esc(it.img||"")+"' placeholder='images/"+esc(it.code)+".jpg' aria-label='相片路徑'></td>"+
+      "<td class='desc'><input data-f='desc' value='"+esc(it.desc||"")+"' aria-label='內容中文'></td>"+
+      "<td class='desc'><input data-f='descEn' value='"+esc(it.descEn||"")+"' aria-label='內容英文'></td>"+
       "<td class='del'><button type='button' class='btn-danger' data-del='"+i+"'>刪餸</button></td></tr>";
   }).join("") + "<datalist id='catList'>"+cats.map(function(c){return "<option value='"+esc(c)+"'>";}).join("")+"</datalist>";
   Array.prototype.forEach.call($("rows").querySelectorAll("[data-del]"), function(btn){
@@ -197,6 +200,9 @@ function collect(){
       else it[f] = inp.value.trim();
     });
     if(!it.img) delete it.img;
+    if(!it.en) delete it.en;
+    if(!it.desc) delete it.desc;
+    if(!it.descEn) delete it.descEn;
     if(!Array.isArray(it.mods)) it.mods = [];
   });
 }
@@ -238,7 +244,7 @@ $("saveBtn2").addEventListener("click", save);
 $("reloadBtn").addEventListener("click", function(){ loadRemote(); });
 $("addBtn").addEventListener("click", function(){
   collect();
-  state.menu.push({code:"",name:"新餸",price:0,cat:catsOf(state.menu)[0]||"其他",mods:[]});
+  state.menu.push({code:"",name:"新餸",en:"New Dish",price:0,cat:catsOf(state.menu)[0]||"其他",mods:[]});
   render();
   setMsg("加咗新餸，填好編號菜名價錢再撳儲存。");
 });

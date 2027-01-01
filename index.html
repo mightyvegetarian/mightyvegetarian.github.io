@@ -26,6 +26,10 @@ body{margin:0; background:var(--bg); color:var(--ink);
 header{background:var(--green-dark); color:#fff; padding:18px 16px 14px;}
 header .shop{font-size:28px; font-weight:800; letter-spacing:.06em; margin:0;}
 header .sub{margin:2px 0 0; font-size:14px; opacity:.88;}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lang-toggle{display:flex;flex:0 0 auto;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;overflow:hidden}
+.lang-toggle button{font:inherit;font-weight:800;min-width:52px;min-height:44px;padding:8px 12px;border:0;background:transparent;color:#fff;cursor:pointer}
+.lang-toggle button[aria-pressed="true"]{background:#fff;color:var(--green-dark)}
 .table-row{display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;}
 .table-badge{background:#fff; color:var(--green-dark); font-size:22px; font-weight:800;
   padding:6px 18px; border-radius:999px; min-height:44px; display:inline-flex; align-items:center;}
@@ -140,15 +144,19 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 </head>
 <body>
 <header>
-  <p class="shop">大力素食</p>
-  <p class="sub">掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋</p>
+  <div class="header-top"><div>
+  <p class="shop" id="shopName">大力素食</p>
+  <p class="sub" id="shopSub">掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋</p></div>
+  <div class="lang-toggle" role="group" aria-label="Language / 語言">
+    <button type="button" id="langZh" aria-pressed="true">中文</button><button type="button" id="langEn" aria-pressed="false">EN</button>
+  </div></div>
   <div class="table-row">
     <span class="table-badge" id="tableBadge">未有枱號</span>
     <button type="button" class="btn btn-ghost" id="changeTableBtn">改枱號</button>
   </div>
   <form class="table-form" id="tableForm">
     <input id="tableInput" inputmode="numeric" autocomplete="off" placeholder="例如 13" aria-label="枱號">
-    <button type="submit" class="btn btn-green">確定枱號</button>
+    <button type="submit" class="btn btn-green" id="confirmTableBtn">確定枱號</button>
   </form>
 </header>
 <div class="notice" id="tableNotice" hidden>請掃枱上嘅 QR code，枱號會自動填好。試用可以撳「改枱號」自己入。</div>
@@ -161,7 +169,7 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 <main id="menu"></main>
 </div>
 <footer>
-  <p><span id="menuStatus">載入最新餐牌…</span><br>菜式同價錢以店內餐牌為準。<br>撳「WhatsApp 落單」會跳去 WhatsApp，撳埋「傳送」先算落單。</p>
+  <p><span id="menuStatus">載入最新餐牌…</span><br><span id="footerNote1">菜式同價錢以店內餐牌為準。</span><br><span id="footerNote2">撳「WhatsApp 落單」會跳去 WhatsApp，撳埋「傳送」先算落單。</span></p>
 </footer>
 
 <div class="cartbar">
@@ -174,9 +182,9 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
   <div class="backdrop" id="sheetBackdrop"></div>
   <div class="panel">
     <h3 id="sheetTitle">你嘅訂單</h3>
-    <p class="hint">跳去 WhatsApp 之後，撳「傳送」先算落單；唔撳傳送，我哋收唔到㗎。</p>
+    <p class="hint" id="sheetHint">跳去 WhatsApp 之後，撳「傳送」先算落單；唔撳傳送，我哋收唔到㗎。</p>
     <div id="cartLines"></div>
-    <div class="total-row"><span>合計</span><span id="sheetTotal">$0</span></div>
+    <div class="total-row"><span id="totalLabel">合計</span><span id="sheetTotal">$0</span></div>
     <p class="msg-preview" id="msgPreview"></p>
     <div class="actions">
       <button type="button" class="btn btn-clear" id="clearBtn">清空</button>
@@ -189,11 +197,11 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 <div class="sheet" id="noodleSheet" role="dialog" aria-modal="true" aria-label="揀車仔麵">
   <div class="backdrop" id="noodleBackdrop"></div>
   <div class="panel">
-    <h3>大力車仔麵</h3>
-    <p class="hint">揀粉、湯同至少三份餸，先入到購物車。每款餸用 −／＋ 揀份數，唔封頂。底價 $15，餸同湯底另計。</p>
-    <h4>粉麵</h4><div class="choice-grid" id="noodleChoices"></div>
-    <h4>湯底</h4><div class="choice-grid" id="brothChoices"></div>
-    <h4>餸料（至少三份，可重複揀同一款）</h4><div class="topping-grid" id="toppingChoices"></div>
+    <h3 id="noodleTitle">大力車仔麵</h3>
+    <p class="hint" id="noodleSheetHint">揀粉、湯同至少三份餸，先入到購物車。每款餸用 −／＋ 揀份數，唔封頂。底價 $15，餸同湯底另計。</p>
+    <h4 id="noodleLabel">粉麵</h4><div class="choice-grid" id="noodleChoices"></div>
+    <h4 id="brothLabel">湯底</h4><div class="choice-grid" id="brothChoices"></div>
+    <h4 id="toppingLabel">餸料（至少三份，可重複揀同一款）</h4><div class="topping-grid" id="toppingChoices"></div>
     <input type="text" id="noodleNote" placeholder="其他口味備注（可留空）" aria-label="車仔麵口味備注" style="width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px">
     <div class="total-row"><span id="noodleHint">未揀齊</span><span id="noodlePrice">$15</span></div>
     <div class="actions">
@@ -206,8 +214,8 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 <div class="sheet" id="afterSheet" role="dialog" aria-modal="true" aria-label="落單確認">
   <div class="backdrop"></div>
   <div class="panel">
-    <h3>落咗單未？</h3>
-    <p class="hint">去 WhatsApp 撳埋「傳送」先算落單。</p>
+    <h3 id="afterTitle">落咗單未？</h3>
+    <p class="hint" id="afterHint">去 WhatsApp 撳埋「傳送」先算落單。</p>
     <div class="after-actions">
       <button type="button" class="btn btn-green" id="afterClear">已落單，清空</button>
       <button type="button" class="btn btn-clear" id="afterKeep">未落單，繼續更改</button>
@@ -220,6 +228,18 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 "use strict";
 /* ===== 設定 ===== */
 var WHATSAPP_NUMBER = "85261101490"; /* 大力素食公司 WhatsApp（公開宣傳號碼） */
+var lang = "zh";
+try{ if(localStorage.getItem("dali_lang") === "en") lang = "en"; }catch(e){}
+var TEXT = {
+ zh:{title:"大力素食 落單",shop:"大力素食",sub:"掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋",noTable:"未有枱號",table:function(n){return n+" 枱";},changeTable:"改枱號",confirmTable:"確定枱號",tablePlaceholder:"例如 13",tableNotice:"請掃枱上嘅 QR code，枱號會自動填好。試用可以撳「改枱號」自己入。",search:"搜尋菜名或編號，例如：雲吞 / 1611",all:"全部",code:"編號",from:" 起",note:"口味備注（自己入，可留空）",notFound:"搵唔到呢款餸，試吓其他菜名或編號。",loading:"載入最新餐牌…",synced:"餐牌已同步最新版本。",fallback:"暫時連唔到餐牌伺服器，顯示後備餐牌。",footer1:"菜式同價錢以店內餐牌為準。",footer2:"撳「WhatsApp 落單」會跳去 WhatsApp，撳埋「傳送」先算落單。",noItems:"未揀餸",viewOrder:"睇訂單",waOrder:"WhatsApp 落單",yourOrder:"你嘅訂單",sheetHint:"跳去 WhatsApp 之後，撳「傳送」先算落單；唔撳傳送，我哋收唔到㗎。",total:"合計",clear:"清空",continueChoosing:"繼續揀",emptyCart:"未揀餸，返去餐牌撳 + 加入。",noOrder:"（未有訂單內容）",selected:function(n){return "已揀 "+n+" 件";},selectedNoTable:function(n){return "已揀 "+n+" 件 · 未有枱號";},orderTable:function(n){return n+" 枱 · 你嘅訂單";},orderNoTable:"你嘅訂單（未有枱號）",noodleTitle:"大力車仔麵",noodleHintText:"揀粉、湯同至少三份餸，先入到購物車。每款餸用 −／＋ 揀份數，唔封頂。底價 $15，餸同湯底另計。",noodles:"粉麵",broth:"湯底",toppings:"餸料（至少三份，可重複揀同一款）",noodleNote:"其他口味備注（可留空）",notReady:"未揀齊",cancel:"取消",addCart:"加入購物車",ready:"揀齊，可以加入",chosen:function(n){return "已揀 "+n+" 份餸，至少三份";},afterTitle:"落咗單未？",afterHint:"去 WhatsApp 撳埋「傳送」先算落單。",afterClear:"已落單，清空",afterKeep:"未落單，繼續更改",minus:"減少 ",plus:"加入 ",qty:"數量",noteFor:" 口味備注",portionMinus:" 減一份",portionPlus:" 加一份",portions:" 份"},
+ en:{title:"Mighty Vegetarian – Order",shop:"Mighty Vegetarian",sub:"Scan to order · Choose your dishes and send them to us on WhatsApp",noTable:"No table number",table:function(n){return "Table "+n;},changeTable:"Change table",confirmTable:"Confirm table",tablePlaceholder:"e.g. 13",tableNotice:"Please scan the QR code on your table and the table number will be filled in automatically. For testing, tap “Change table” to enter it yourself.",search:"Search dish name or code, e.g. wontons / 1611",all:"All",code:"Code",from:" from",note:"Taste notes (optional)",notFound:"No dish found. Try another dish name or code.",loading:"Loading the latest menu…",synced:"Menu synced to the latest version.",fallback:"Cannot reach the menu server right now. Showing the backup menu.",footer1:"Dishes and prices are subject to the in-store menu.",footer2:"Tap “Order on WhatsApp”, then tap Send in WhatsApp to place your order.",noItems:"No dishes selected",viewOrder:"View order",waOrder:"Order on WhatsApp",yourOrder:"Your order",sheetHint:"After WhatsApp opens, tap Send to place your order. If you do not tap Send, we will not receive it.",total:"Total",clear:"Clear",continueChoosing:"Continue choosing",emptyCart:"No dishes selected yet. Go back to the menu and tap + to add.",noOrder:"(No order yet)",selected:function(n){return n+" item(s) selected";},selectedNoTable:function(n){return n+" item(s) selected · No table number";},orderTable:function(n){return "Table "+n+" · Your order";},orderNoTable:"Your order (no table number)",noodleTitle:"Mighty Cart Noodles",noodleHintText:"Choose noodles, broth and at least 3 topping portions before adding to cart. Use − / + for each topping; there is no maximum. Base price $15; broth and toppings are extra.",noodles:"Noodles",broth:"Broth",toppings:"Toppings (at least 3 portions; repeats allowed)",noodleNote:"Other taste notes (optional)",notReady:"Not complete yet",cancel:"Cancel",addCart:"Add to cart",ready:"Ready to add",chosen:function(n){return n+" topping portion(s) chosen; at least 3 required";},afterTitle:"Have you placed your order?",afterHint:"Tap Send in WhatsApp to place your order.",afterClear:"Order sent – clear cart",afterKeep:"Not sent – keep editing",minus:"Decrease ",plus:"Add ",qty:"Quantity",noteFor:" taste notes",portionMinus:" one portion less",portionPlus:" one portion more",portions:" portion(s)"}
+};
+var CAT_EN={"廚師推介":"Chef's Recommendations","精美小菜":"Signature Dishes","精美小菜(天然食材)":"Signature Dishes (Natural Ingredients)","香炸類":"Deep-fried","翅湯羹":"Soups","粉麵飯類":"Noodles & Rice","午市套餐":"Lunch Sets","下午茶":"Afternoon Tea","齋鹵味":"Vegetarian Braised Items","各式飲品":"Drinks","多人套餐":"Group Sets","火鍋類":"Hot Pot"};
+function t(k){ return TEXT[lang][k]; }
+function itemName(it){ return lang === "en" && it.en ? it.en : it.name; }
+function catName(c){ return lang === "en" ? (CAT_EN[c] || c) : c; }
+function descText(it){ return lang === "en" && it.descEn ? it.descEn : (it.desc || ""); }
+var menuStatusKey = "loading";
 /* 餐牌先出 menu-data.js 後備版，再向 Supabase 攞最新版（後台改完即同步）。 */
 var _menuData = daliLoadMenu();
 var MENU = _menuData.menu;
@@ -231,13 +251,13 @@ var cart = {}; /* code -> {qty, free:""} */
 var cartNoodles = []; /* 每碗車仔麵獨立一行：{qty,price,note} */
 var CART_NOODLE = {
   base:15,
-  noodles:["河粉","米線","烏冬","公仔麵","生麵","菜底"],
-  broths:[{name:"清湯",price:0},{name:"沙爹",price:2},{name:"麻辣",price:2},{name:"蕃茄湯",price:2}],
-  toppings:[["A.支竹",10],["Z.冬菇",10],["P.炸豆腐",10],["U.雲耳",10],["G.芽菜",10],["Y.時菜",10],["N.芋頭",10],["D.牛丸",12],["E.魚蛋",12],["H.羊腩",12],["M.蠔仔",12],["W.蟹柳",12],["K.腩肉",12],["O.排骨",12],["X.肉片",12]]
+  noodles:[{name:"河粉",en:"Ho Fun (flat rice noodles)"},{name:"米線",en:"Rice Vermicelli"},{name:"烏冬",en:"Udon"},{name:"公仔麵",en:"Instant Noodles"},{name:"生麵",en:"Egg Noodles"},{name:"菜底",en:"Vegetables (no noodles)"}],
+  broths:[{name:"清湯",en:"Clear Broth",price:0},{name:"沙爹",en:"Satay Broth",price:2},{name:"麻辣",price:2,en:"Mala Broth (spicy)"},{name:"蕃茄湯",en:"Tomato Broth",price:2}],
+  toppings:[["A.支竹",10,"A. Bean Curd Sticks"],["Z.冬菇",10,"Z. Shiitake Mushrooms"],["P.炸豆腐",10,"P. Fried Tofu"],["U.雲耳",10,"U. Wood Ear Mushrooms"],["G.芽菜",10,"G. Bean Sprouts"],["Y.時菜",10,"Y. Seasonal Vegetables"],["N.芋頭",10,"N. Taro"],["D.牛丸",12,"D. Vegetarian Beef Balls"],["E.魚蛋",12,"E. Vegetarian Fish Balls"],["H.羊腩",12,"H. Vegetarian Lamb Brisket"],["M.蠔仔",12,"M. Vegetarian Oysters"],["W.蟹柳",12,"W. Vegetarian Crab Sticks"],["K.腩肉",12,"K. Vegetarian Pork Belly"],["O.排骨",12,"O. Vegetarian Pork Ribs"],["X.肉片",12,"X. Vegetarian Pork Slices"]]
 };
 var noodleSel = {noodle:"", broth:null, toppings:{}};
 var tableNo = "";
-var activeCat = "全部";
+var activeCat = "全部"; /* 內部永遠用中文分類名 */
 var searchText = "";
 
 function $(id){ return document.getElementById(id); }
@@ -252,15 +272,15 @@ function parseTable(search){
 function sanitizeTable(raw){
   return String(raw || "").trim().replace(/[<>&"']/g,"").slice(0,10);
 }
-function setTable(t){
-  tableNo = sanitizeTable(t);
+function setTable(tableValue){
+  tableNo = sanitizeTable(tableValue);
   var badge = $("tableBadge");
   if (tableNo){
-    badge.textContent = tableNo + " 枱";
+    badge.textContent = t("table")(tableNo);
     badge.classList.remove("table-none");
     $("tableNotice").hidden = true;
   } else {
-    badge.textContent = "未有枱號";
+    badge.textContent = t("noTable");
     badge.classList.add("table-none");
     $("tableNotice").hidden = false;
   }
@@ -286,7 +306,7 @@ function cartLines(){
   var noodleItem = VISIBLE_MENU.filter(function(it){ return it.code === "0600"; })[0] ||
     {code:"0600", name:"大力車仔麵", price:CART_NOODLE.base, cat:"粉麵飯類"};
   cartNoodles.forEach(function(n){
-    lines.push({item:noodleItem, qty:n.qty, note:n.note, amount:n.price * n.qty});
+    lines.push({item:noodleItem, qty:n.qty, note:n.note, noteEn:n.noteEn || n.note, amount:n.price * n.qty});
   });
   return lines;
 }
@@ -318,7 +338,7 @@ function renderChips(){
   var cats = ["全部"].concat(categories());
   $("catChips").innerHTML = cats.map(function(c){
     return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' +
-      (c === activeCat) + '">' + esc(c) + "</button>";
+      (c === activeCat) + '">' + esc(c === "全部" ? t("all") : catName(c)) + "</button>";
   }).join("");
   Array.prototype.forEach.call($("catChips").children, function(btn){
     btn.addEventListener("click", function(){
@@ -337,19 +357,19 @@ function itemHtml(it){
     '<div class="item-top">' +
       '<div class="photo"' + (it.img ? ' data-photo="' + esc(it.img) + '"' : "") + '>' + leafSvg() +
         '<span class="pcode">' + esc(it.code) + "</span></div>" +
-      '<div class="item-info"><p class="item-name">' + esc(it.name) + "</p>" +
-        '<p class="item-meta">編號 ' + esc(it.code) + " · " + esc(it.cat) + "</p>" +
-        '<p class="item-price">$' + it.price + (it.code === "0600" ? " 起" : "") + "</p>" +
-        (it.desc ? '<p class="item-desc">' + esc(it.desc) + "</p>" : "") + "</div>" +
+      '<div class="item-info"><p class="item-name">' + esc(itemName(it)) + "</p>" +
+        '<p class="item-meta">' + t("code") + " " + esc(it.code) + " · " + esc(catName(it.cat)) + "</p>" +
+        '<p class="item-price">$' + it.price + (it.code === "0600" ? t("from") : "") + "</p>" +
+        (descText(it) ? '<p class="item-desc">' + esc(descText(it)) + "</p>" : "") + "</div>" +
       '<div class="stepper">' +
-        '<button type="button" class="minus" aria-label="減少 ' + esc(it.name) + '"' +
+        '<button type="button" class="minus" aria-label="' + t("minus") + esc(itemName(it)) + '"' +
           (qty === 0 ? " disabled" : "") + ">−</button>" +
-        '<span class="qty" aria-label="數量">' + qty + "</span>" +
-        '<button type="button" class="plus" aria-label="加入 ' + esc(it.name) + '">+</button>' +
+        '<span class="qty" aria-label="' + t("qty") + '">' + qty + "</span>" +
+        '<button type="button" class="plus" aria-label="' + t("plus") + esc(itemName(it)) + '">+</button>' +
       "</div></div>" +
     (it.code === "0600" ? "" :
-    '<div class="note-area"><input type="text" class="free-note" placeholder="口味備注（自己入，可留空）" value="' +
-        esc(e.free) + '" aria-label="' + esc(it.name) + ' 口味備注"></div>') +
+    '<div class="note-area"><input type="text" class="free-note" placeholder="' + t("note") + '" value="' +
+        esc(e.free) + '" aria-label="' + esc(itemName(it)) + t("noteFor") + '"></div>') +
   "</article>";
 }
 
@@ -371,15 +391,15 @@ function renderMenu(){
   var visible = VISIBLE_MENU.filter(function(it){
     if (activeCat !== "全部" && it.cat !== activeCat) return false;
     if (!q) return true;
-    return it.name.toLowerCase().indexOf(q) >= 0 || it.code.toLowerCase().indexOf(q) >= 0;
+    return it.name.toLowerCase().indexOf(q) >= 0 || (it.en || "").toLowerCase().indexOf(q) >= 0 || it.code.toLowerCase().indexOf(q) >= 0;
   });
   if (!visible.length){
-    $("menu").innerHTML = '<p class="empty">搵唔到呢款餸，試吓其他菜名或編號。</p>';
+    $("menu").innerHTML = '<p class="empty">' + t("notFound") + '</p>';
     return;
   }
   var html = "", lastCat = null;
   visible.forEach(function(it){
-    if (it.cat !== lastCat){ html += '<h2 class="cat">' + esc(it.cat) + "</h2>"; lastCat = it.cat; }
+    if (it.cat !== lastCat){ html += '<h2 class="cat">' + esc(catName(it.cat)) + "</h2>"; lastCat = it.cat; }
     html += itemHtml(it);
   });
   $("menu").innerHTML = html;
@@ -418,19 +438,20 @@ function noodlePrice(){
 function noodleToppingCount(){ return Object.keys(noodleSel.toppings).reduce(function(a,k){return a + (noodleSel.toppings[k] || 0);},0); }
 function renderNoodleSheet(){
   $("noodleChoices").innerHTML = CART_NOODLE.noodles.map(function(n){
-    return '<button type="button" class="choice" data-noodle="' + esc(n) + '" aria-pressed="' + (noodleSel.noodle===n) + '">' + esc(n) + '</button>';
+    return '<button type="button" class="choice" data-noodle="' + esc(n.name) + '" aria-pressed="' + (noodleSel.noodle===n.name) + '">' + esc(lang === "en" ? n.en : n.name) + '</button>';
   }).join("");
   $("brothChoices").innerHTML = CART_NOODLE.broths.map(function(b,i){
-    return '<button type="button" class="choice" data-broth="' + i + '" aria-pressed="' + (noodleSel.broth===b) + '">' + esc(b.name) + (b.price ? " +$"+b.price : "") + '</button>';
+    return '<button type="button" class="choice" data-broth="' + i + '" aria-pressed="' + (noodleSel.broth===b) + '">' + esc(lang === "en" ? b.en : b.name) + (b.price ? " +$"+b.price : "") + '</button>';
   }).join("");
   $("toppingChoices").innerHTML = CART_NOODLE.toppings.map(function(t){
     var q = noodleSel.toppings[t[0]] || 0;
+    var tLabel = lang === "en" ? t[2] : t[0];
     return '<div class="topping-row' + (q > 0 ? " picked" : "") + '">' +
-      '<span class="t-name">' + esc(t[0]) + " $" + t[1] + '</span>' +
+      '<span class="t-name">' + esc(tLabel) + " $" + t[1] + '</span>' +
       '<span class="t-stepper">' +
-        '<button type="button" data-top-minus="' + esc(t[0]) + '" aria-label="' + esc(t[0]) + ' 減一份"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
-        '<span class="t-qty" aria-label="' + esc(t[0]) + " " + q + ' 份">' + q + '</span>' +
-        '<button type="button" class="plus" data-top-plus="' + esc(t[0]) + '" aria-label="' + esc(t[0]) + ' 加一份">＋</button>' +
+        '<button type="button" data-top-minus="' + esc(t[0]) + '" aria-label="' + esc(tLabel) + TEXT[lang].portionMinus + '"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
+        '<span class="t-qty" aria-label="' + esc(tLabel) + " " + q + TEXT[lang].portions + '">' + q + '</span>' +
+        '<button type="button" class="plus" data-top-plus="' + esc(t[0]) + '" aria-label="' + esc(tLabel) + TEXT[lang].portionPlus + '">＋</button>' +
       '</span></div>';
   }).join("");
   Array.prototype.forEach.call($("noodleChoices").children,function(btn){btn.addEventListener("click",function(){noodleSel.noodle=btn.getAttribute("data-noodle");renderNoodleSheet();});});
@@ -440,7 +461,7 @@ function renderNoodleSheet(){
   var ok = !!noodleSel.noodle && !!noodleSel.broth && noodleToppingCount() >= 3;
   $("noodleAdd").disabled = !ok;
   $("noodlePrice").textContent = "$" + noodlePrice();
-  $("noodleHint").textContent = ok ? "揀齊，可以加入" : ("已揀 " + noodleToppingCount() + " 份餸，至少三份");
+  $("noodleHint").textContent = ok ? t("ready") : t("chosen")(noodleToppingCount());
 }
 function openNoodleSheet(){
   noodleSel = {noodle:"", broth:null, toppings:{}};
@@ -455,16 +476,20 @@ function addNoodleToCart(){
     return t[0] + (q > 1 ? "×" + q : "");
   });
   var note = noodleSel.noodle + " " + noodleSel.broth.name + " " + tops.join(" ");
+  var noodleEn = CART_NOODLE.noodles.filter(function(n){return n.name===noodleSel.noodle;})[0];
+  var topsEn = CART_NOODLE.toppings.filter(function(tp){return noodleSel.toppings[tp[0]] > 0;}).map(function(tp){
+    var q = noodleSel.toppings[tp[0]]; return tp[2] + (q > 1 ? "×" + q : ""); });
+  var noteEn = (noodleEn ? noodleEn.en : noodleSel.noodle) + " · " + noodleSel.broth.en + " · " + topsEn.join(", ");
   var free = $("noodleNote").value.trim();
-  if (free) note += " " + free;
-  cartNoodles.push({qty:1, price:noodlePrice(), note:note});
+  if (free){ note += " " + free; noteEn += " · " + free; }
+  cartNoodles.push({qty:1, price:noodlePrice(), note:note, noteEn:noteEn});
   $("noodleSheet").classList.remove("open");
   renderMenu(); refreshCartUI();
   return true;
 }
 function refreshCartUI(){
   var t = cartTotals();
-  $("cartCount").textContent = t.count ? ("已揀 " + t.count + " 件") : "未揀餸";
+  $("cartCount").textContent = t.count ? TEXT[lang].selected(t.count) : TEXT[lang].noItems;
   $("cartTotal").textContent = "$" + t.total;
   var ready = t.count > 0 && !!tableNo;
   ["waBtn","waBtn2"].forEach(function(id){
@@ -472,24 +497,24 @@ function refreshCartUI(){
     a.setAttribute("aria-disabled", !ready);
     a.href = ready ? waLink() : "#";
   });
-  if (!tableNo && t.count > 0) $("cartCount").textContent = "已揀 " + t.count + " 件 · 未有枱號";
+  if (!tableNo && t.count > 0) $("cartCount").textContent = TEXT[lang].selectedNoTable(t.count);
   renderSheet(t);
 }
 function renderSheet(t){
   t = t || cartTotals();
-  $("sheetTitle").textContent = tableNo ? (tableNo + " 枱 · 你嘅訂單") : "你嘅訂單（未有枱號）";
+  $("sheetTitle").textContent = tableNo ? TEXT[lang].orderTable(tableNo) : TEXT[lang].orderNoTable;
   if (!t.lines.length){
-    $("cartLines").innerHTML = '<p class="empty">未揀餸，返去餐牌撳 + 加入。</p>';
+    $("cartLines").innerHTML = '<p class="empty">' + TEXT[lang].emptyCart + '</p>';
   } else {
     $("cartLines").innerHTML = t.lines.map(function(l){
       return '<div class="cart-line"><div class="cl-info">' +
-        '<div class="cl-name">' + esc(l.item.code) + " " + esc(l.item.name) + " ×" + l.qty + "</div>" +
-        (l.note ? '<div class="cl-note">' + esc(l.note) + "</div>" : "") +
+        '<div class="cl-name">' + esc(l.item.code) + " " + esc(itemName(l.item)) + " ×" + l.qty + "</div>" +
+        ((lang === "en" && l.noteEn ? l.noteEn : l.note) ? '<div class="cl-note">' + esc(lang === "en" && l.noteEn ? l.noteEn : l.note) + "</div>" : "") +
         '</div><div class="cl-amt">$' + l.amount + "</div></div>";
     }).join("");
   }
   $("sheetTotal").textContent = "$" + t.total;
-  $("msgPreview").textContent = t.lines.length ? buildMessage() : "（未有訂單內容）";
+  $("msgPreview").textContent = t.lines.length ? buildMessage() : TEXT[lang].noOrder;
 }
 
 function applyMenuData(data, statusText){
@@ -498,21 +523,59 @@ function applyMenuData(data, statusText){
   VISIBLE_MENU = MENU.filter(function(it){ return HIDDEN_CATS.indexOf(it.cat) < 0; });
   if(activeCat !== "全部" && categories().indexOf(activeCat) < 0) activeCat = "全部";
   renderChips(); renderMenu(); refreshCartUI();
-  if(statusText) $("menuStatus").textContent = statusText;
+  if(statusText){ menuStatusKey = statusText; $("menuStatus").textContent = t(statusText); }
 }
 function loadRemoteMenu(){
   daliFetchRemoteMenu().then(function(data){
     daliSaveMenu(data.menu, data.hiddenCats);
-    applyMenuData(data, "餐牌已同步最新版本。");
+    applyMenuData(data, "synced");
   }).catch(function(){
-    $("menuStatus").textContent = "暫時連唔到餐牌伺服器，顯示後備餐牌。";
+    menuStatusKey = "fallback"; $("menuStatus").textContent = t("fallback");
   });
 }
+function applyLang(){
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant-HK";
+  document.title = t("title");
+  $("langZh").setAttribute("aria-pressed", lang === "zh");
+  $("langEn").setAttribute("aria-pressed", lang === "en");
+  $("shopName").textContent = t("shop"); $("shopSub").textContent = t("sub");
+  $("changeTableBtn").textContent = t("changeTable");
+  $("confirmTableBtn").textContent = t("confirmTable");
+  $("tableInput").placeholder = t("tablePlaceholder");
+  $("tableInput").setAttribute("aria-label", lang === "en" ? "Table number" : "枱號");
+  $("tableNotice").textContent = t("tableNotice");
+  $("search").placeholder = t("search");
+  $("search").setAttribute("aria-label", t("search"));
+  $("catChips").setAttribute("aria-label", lang === "en" ? "Menu categories" : "餐牌分類");
+  $("menuStatus").textContent = t(menuStatusKey);
+  $("footerNote1").textContent = t("footer1"); $("footerNote2").textContent = t("footer2");
+  $("viewCartBtn").textContent = t("viewOrder");
+  $("waBtn").textContent = t("waOrder"); $("waBtn2").textContent = t("waOrder");
+  $("sheet").setAttribute("aria-label", t("yourOrder"));
+  $("sheetHint").textContent = t("sheetHint"); $("totalLabel").textContent = t("total");
+  $("clearBtn").textContent = t("clear"); $("closeSheetBtn").textContent = t("continueChoosing");
+  $("noodleSheet").setAttribute("aria-label", t("noodleTitle"));
+  $("noodleTitle").textContent = t("noodleTitle"); $("noodleSheetHint").textContent = t("noodleHintText");
+  $("noodleLabel").textContent = t("noodles"); $("brothLabel").textContent = t("broth");
+  $("toppingLabel").textContent = t("toppings");
+  $("noodleNote").placeholder = t("noodleNote"); $("noodleNote").setAttribute("aria-label", t("noodleNote"));
+  $("noodleCancel").textContent = t("cancel"); $("noodleAdd").textContent = t("addCart");
+  if(!$("noodleHint").textContent || true) renderNoodleSheet();
+  $("afterSheet").setAttribute("aria-label", lang === "en" ? "Order confirmation" : "落單確認");
+  $("afterTitle").textContent = t("afterTitle"); $("afterHint").textContent = t("afterHint");
+  $("afterClear").textContent = t("afterClear"); $("afterKeep").textContent = t("afterKeep");
+  setTable(tableNo); renderChips(); renderMenu(); refreshCartUI();
+}
+function setLang(next){
+  lang = next === "en" ? "en" : "zh";
+  try{ localStorage.setItem("dali_lang", lang); }catch(e){}
+  applyLang();
+}
 function init(){
-  setTable(parseTable(window.location.search));
-  renderChips();
-  renderMenu();
-  refreshCartUI();
+  tableNo = parseTable(window.location.search);
+  applyLang();
+  $("langZh").addEventListener("click", function(){ setLang("zh"); });
+  $("langEn").addEventListener("click", function(){ setLang("en"); });
   $("search").addEventListener("input", function(ev){
     searchText = ev.target.value; renderMenu();
   });
