@@ -78,7 +78,8 @@ values (1, $dali$
       "name": "欖角蜜糖烤叉燒",
       "price": 85,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/1611.jpg"
     },
     {
       "code": "1617",
@@ -92,7 +93,8 @@ values (1, $dali$
       "name": "西檸鴨片(含蛋)",
       "price": 85,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/1619.jpg"
     },
     {
       "code": "1625",
@@ -106,21 +108,24 @@ values (1, $dali$
       "name": "金牌砂薑鹽焗雞",
       "price": 85,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/1629.jpg"
     },
     {
       "code": "1651",
       "name": "豉汁雞卷唐生菜(含蛋)",
       "price": 85,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/1651.jpg"
     },
     {
       "code": "6075",
       "name": "沙爹粉絲豬柳",
       "price": 83,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/6075.jpg"
     },
     {
       "code": "6076",
@@ -148,7 +153,8 @@ values (1, $dali$
       "name": "蜜椒薯仔牛肉粒(辣)",
       "price": 83,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/8012.jpg"
     },
     {
       "code": "8014",
@@ -169,7 +175,8 @@ values (1, $dali$
       "name": "胡椒湯支竹雲耳豬肚(辣含奶)",
       "price": 83,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/8017.jpg"
     },
     {
       "code": "8073",
@@ -498,7 +505,8 @@ values (1, $dali$
       "name": "豉汁涼瓜鰻魚",
       "price": 80,
       "cat": "精美小菜(天然食材)",
-      "mods": []
+      "mods": [],
+      "img": "images/6816.jpg"
     },
     {
       "code": "6880",
@@ -512,7 +520,8 @@ values (1, $dali$
       "name": "紅燒茄子猴頭菇",
       "price": 98,
       "cat": "精美小菜(天然食材)",
-      "mods": []
+      "mods": [],
+      "img": "images/8032.jpg"
     },
     {
       "code": "8074",
@@ -631,7 +640,8 @@ values (1, $dali$
       "name": "冬陰功雲吞6粒(辣含蛋)",
       "price": 106,
       "cat": "翅湯羹",
-      "mods": []
+      "mods": [],
+      "img": "images/1518.jpg"
     },
     {
       "code": "1519",
