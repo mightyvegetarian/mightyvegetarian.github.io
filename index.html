@@ -108,6 +108,15 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 .choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
 .choice{font:inherit;min-height:46px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .choice[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.topping-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0 16px}
+.topping-row{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 8px 6px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+.topping-row.picked{border-color:var(--green);background:var(--green-soft)}
+.topping-row .t-name{flex:1;font-weight:600}
+.topping-row .t-stepper{display:flex;align-items:center;gap:4px}
+.topping-row .t-stepper button{width:42px;height:42px;border-radius:50%;border:2px solid var(--green);background:var(--card);color:var(--green);font:inherit;font-size:22px;font-weight:800;cursor:pointer;line-height:1}
+.topping-row .t-stepper button.plus{background:var(--green);color:#fff}
+.topping-row .t-stepper button:disabled{opacity:.3}
+.topping-row .t-qty{min-width:28px;text-align:center;font-size:19px;font-weight:800}
 .sheet h4{margin:14px 0 4px;font-size:18px}
 .after-actions{display:grid;gap:10px;margin-top:14px}
 .after-actions .btn{min-height:56px;font-size:18px}
@@ -181,10 +190,10 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
   <div class="backdrop" id="noodleBackdrop"></div>
   <div class="panel">
     <h3>大力車仔麵</h3>
-    <p class="hint">揀粉、湯同至少三餸，先入到購物車。底價 $15，餸同湯底另計。</p>
+    <p class="hint">揀粉、湯同至少三份餸，先入到購物車。每款餸用 −／＋ 揀份數，唔封頂。底價 $15，餸同湯底另計。</p>
     <h4>粉麵</h4><div class="choice-grid" id="noodleChoices"></div>
     <h4>湯底</h4><div class="choice-grid" id="brothChoices"></div>
-    <h4>餸料（至少三款）</h4><div class="choice-grid" id="toppingChoices"></div>
+    <h4>餸料（至少三份，可重複揀同一款）</h4><div class="topping-grid" id="toppingChoices"></div>
     <input type="text" id="noodleNote" placeholder="其他口味備注（可留空）" aria-label="車仔麵口味備注" style="width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px">
     <div class="total-row"><span id="noodleHint">未揀齊</span><span id="noodlePrice">$15</span></div>
     <div class="actions">
@@ -403,10 +412,10 @@ function bindItems(){
 
 function noodlePrice(){
   var total = CART_NOODLE.base + (noodleSel.broth ? noodleSel.broth.price : 0);
-  CART_NOODLE.toppings.forEach(function(t){ if (noodleSel.toppings[t[0]]) total += t[1]; });
+  CART_NOODLE.toppings.forEach(function(t){ total += t[1] * (noodleSel.toppings[t[0]] || 0); });
   return total;
 }
-function noodleToppingCount(){ return Object.keys(noodleSel.toppings).filter(function(k){return noodleSel.toppings[k];}).length; }
+function noodleToppingCount(){ return Object.keys(noodleSel.toppings).reduce(function(a,k){return a + (noodleSel.toppings[k] || 0);},0); }
 function renderNoodleSheet(){
   $("noodleChoices").innerHTML = CART_NOODLE.noodles.map(function(n){
     return '<button type="button" class="choice" data-noodle="' + esc(n) + '" aria-pressed="' + (noodleSel.noodle===n) + '">' + esc(n) + '</button>';
@@ -415,15 +424,23 @@ function renderNoodleSheet(){
     return '<button type="button" class="choice" data-broth="' + i + '" aria-pressed="' + (noodleSel.broth===b) + '">' + esc(b.name) + (b.price ? " +$"+b.price : "") + '</button>';
   }).join("");
   $("toppingChoices").innerHTML = CART_NOODLE.toppings.map(function(t){
-    return '<button type="button" class="choice" data-topping="' + esc(t[0]) + '" aria-pressed="' + !!noodleSel.toppings[t[0]] + '">' + esc(t[0]) + " $" + t[1] + '</button>';
+    var q = noodleSel.toppings[t[0]] || 0;
+    return '<div class="topping-row' + (q > 0 ? " picked" : "") + '">' +
+      '<span class="t-name">' + esc(t[0]) + " $" + t[1] + '</span>' +
+      '<span class="t-stepper">' +
+        '<button type="button" data-top-minus="' + esc(t[0]) + '" aria-label="' + esc(t[0]) + ' 減一份"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
+        '<span class="t-qty" aria-label="' + esc(t[0]) + " " + q + ' 份">' + q + '</span>' +
+        '<button type="button" class="plus" data-top-plus="' + esc(t[0]) + '" aria-label="' + esc(t[0]) + ' 加一份">＋</button>' +
+      '</span></div>';
   }).join("");
   Array.prototype.forEach.call($("noodleChoices").children,function(btn){btn.addEventListener("click",function(){noodleSel.noodle=btn.getAttribute("data-noodle");renderNoodleSheet();});});
   Array.prototype.forEach.call($("brothChoices").children,function(btn){btn.addEventListener("click",function(){noodleSel.broth=CART_NOODLE.broths[Number(btn.getAttribute("data-broth"))];renderNoodleSheet();});});
-  Array.prototype.forEach.call($("toppingChoices").children,function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-topping");noodleSel.toppings[n]=!noodleSel.toppings[n];renderNoodleSheet();});});
+  Array.prototype.forEach.call($("toppingChoices").querySelectorAll("[data-top-plus]"),function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-top-plus");noodleSel.toppings[n]=(noodleSel.toppings[n] || 0) + 1;renderNoodleSheet();});});
+  Array.prototype.forEach.call($("toppingChoices").querySelectorAll("[data-top-minus]"),function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-top-minus");noodleSel.toppings[n]=Math.max(0,(noodleSel.toppings[n] || 0) - 1);renderNoodleSheet();});});
   var ok = !!noodleSel.noodle && !!noodleSel.broth && noodleToppingCount() >= 3;
   $("noodleAdd").disabled = !ok;
   $("noodlePrice").textContent = "$" + noodlePrice();
-  $("noodleHint").textContent = ok ? "揀齊，可以加入" : ("已揀 " + noodleToppingCount() + " 餸，至少三餸");
+  $("noodleHint").textContent = ok ? "揀齊，可以加入" : ("已揀 " + noodleToppingCount() + " 份餸，至少三份");
 }
 function openNoodleSheet(){
   noodleSel = {noodle:"", broth:null, toppings:{}};
@@ -433,7 +450,10 @@ function openNoodleSheet(){
 }
 function addNoodleToCart(){
   if (!noodleSel.noodle || !noodleSel.broth || noodleToppingCount() < 3) return false;
-  var tops = CART_NOODLE.toppings.filter(function(t){return noodleSel.toppings[t[0]];}).map(function(t){return t[0];});
+  var tops = CART_NOODLE.toppings.filter(function(t){return noodleSel.toppings[t[0]] > 0;}).map(function(t){
+    var q = noodleSel.toppings[t[0]];
+    return t[0] + (q > 1 ? "×" + q : "");
+  });
   var note = noodleSel.noodle + " " + noodleSel.broth.name + " " + tops.join(" ");
   var free = $("noodleNote").value.trim();
   if (free) note += " " + free;
