@@ -74,10 +74,6 @@ h2.cat{font-size:21px; margin:22px 0 10px; padding-bottom:6px; border-bottom:3px
 .stepper .qty{min-width:30px; text-align:center; font-size:20px; font-weight:800;}
 .note-area{display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);}
 .item.in-cart .note-area{display:block;}
-.note-chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
-.note-chip{font:inherit; font-size:15px; min-height:40px; padding:7px 14px; border-radius:999px;
-  border:1.5px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer;}
-.note-chip[aria-pressed="true"]{background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:700;}
 .note-area input{width:100%; font:inherit; font-size:16px; padding:11px 14px; border-radius:12px;
   border:1.5px solid var(--line); background:var(--bg); color:var(--ink); min-height:48px;}
 .empty{text-align:center; color:var(--muted); padding:40px 16px; font-size:18px;}
@@ -108,6 +104,13 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 .sheet .actions{display:flex; gap:10px; flex-wrap:wrap;}
 .sheet .actions .btn-wa{flex:1; font-size:19px; min-height:58px;}
 .btn-clear{background:var(--bg); color:var(--danger); border:1.5px solid var(--line);}
+.item-desc{color:var(--muted);font-size:15px;margin:6px 0 0;line-height:1.5}
+.choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.choice{font:inherit;min-height:46px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.choice[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.sheet h4{margin:14px 0 4px;font-size:18px}
+.after-actions{display:grid;gap:10px;margin-top:14px}
+.after-actions .btn{min-height:56px;font-size:18px}
 .msg-preview{background:var(--green-soft); border-radius:12px; padding:12px 14px; white-space:pre-wrap;
   font-size:15px; margin:0 0 14px; word-break:break-word;}
 @media (min-width:640px){
@@ -174,6 +177,35 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
   </div>
 </div>
 
+<div class="sheet" id="noodleSheet" role="dialog" aria-modal="true" aria-label="揀車仔麵">
+  <div class="backdrop" id="noodleBackdrop"></div>
+  <div class="panel">
+    <h3>大力車仔麵</h3>
+    <p class="hint">揀粉、湯同至少三餸，先入到購物車。底價 $15，餸同湯底另計。</p>
+    <h4>粉麵</h4><div class="choice-grid" id="noodleChoices"></div>
+    <h4>湯底</h4><div class="choice-grid" id="brothChoices"></div>
+    <h4>餸料（至少三款）</h4><div class="choice-grid" id="toppingChoices"></div>
+    <input type="text" id="noodleNote" placeholder="其他口味備注（可留空）" aria-label="車仔麵口味備注" style="width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px">
+    <div class="total-row"><span id="noodleHint">未揀齊</span><span id="noodlePrice">$15</span></div>
+    <div class="actions">
+      <button type="button" class="btn btn-clear" id="noodleCancel">取消</button>
+      <button type="button" class="btn btn-green" id="noodleAdd" disabled style="flex:1;min-height:58px">加入購物車</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="afterSheet" role="dialog" aria-modal="true" aria-label="落單確認">
+  <div class="backdrop"></div>
+  <div class="panel">
+    <h3>落咗單未？</h3>
+    <p class="hint">去 WhatsApp 撳埋「傳送」先算落單。</p>
+    <div class="after-actions">
+      <button type="button" class="btn btn-green" id="afterClear">已落單，清空</button>
+      <button type="button" class="btn btn-clear" id="afterKeep">未落單，繼續更改</button>
+    </div>
+  </div>
+</div>
+
 <script src="menu-data.js"></script>
 <script>
 "use strict";
@@ -186,8 +218,15 @@ var HIDDEN_CATS = _menuData.hiddenCats;
 var VISIBLE_MENU = MENU.filter(function(it){ return HIDDEN_CATS.indexOf(it.cat) < 0; });
 /* ================ */
 
-var GENERIC_NOTES = ["少辣","走辣","少甜","走蔥","少冰","走冰"];
-var cart = {}; /* code -> {qty, notes:{}, free:""} */
+var cart = {}; /* code -> {qty, free:""} */
+var cartNoodles = []; /* 每碗車仔麵獨立一行：{qty,price,note} */
+var CART_NOODLE = {
+  base:15,
+  noodles:["河粉","米線","烏冬","公仔麵","生麵","菜底"],
+  broths:[{name:"清湯",price:0},{name:"沙爹",price:2},{name:"麻辣",price:2},{name:"蕃茄湯",price:2}],
+  toppings:[["A.支竹",10],["Z.冬菇",10],["P.炸豆腐",10],["U.雲耳",10],["G.芽菜",10],["Y.時菜",10],["N.芋頭",10],["D.牛丸",12],["E.魚蛋",12],["H.羊腩",12],["M.蠔仔",12],["W.蟹柳",12],["K.腩肉",12],["O.排骨",12],["X.肉片",12]]
+};
+var noodleSel = {noodle:"", broth:null, toppings:{}};
 var tableNo = "";
 var activeCat = "全部";
 var searchText = "";
@@ -224,27 +263,25 @@ function categories(){
   for (i=0;i<VISIBLE_MENU.length;i++) if (seen.indexOf(VISIBLE_MENU[i].cat) < 0) seen.push(VISIBLE_MENU[i].cat);
   return seen;
 }
-function noteOptions(item){
-  var out = [], i, all = (item.mods || []).concat(GENERIC_NOTES);
-  for (i=0;i<all.length;i++) if (out.indexOf(all[i]) < 0) out.push(all[i]);
-  return out.slice(0,10);
-}
 function cartEntry(code){
-  if (!cart[code]) cart[code] = {qty:0, notes:{}, free:""};
+  if (!cart[code]) cart[code] = {qty:0, free:""};
   return cart[code];
 }
-function lineNoteText(entry){
-  var parts = Object.keys(entry.notes).filter(function(k){ return entry.notes[k]; });
-  if (entry.free.trim()) parts.push(entry.free.trim());
-  return parts.join(" ");
-}
+function lineNoteText(entry){ return (entry.free || "").trim(); }
 function cartLines(){
-  return VISIBLE_MENU.filter(function(it){ return cart[it.code] && cart[it.code].qty > 0; })
+  var lines = VISIBLE_MENU.filter(function(it){ return it.code !== "0600" && cart[it.code] && cart[it.code].qty > 0; })
     .map(function(it){
       var e = cart[it.code];
       return {item:it, qty:e.qty, note:lineNoteText(e), amount:it.price * e.qty};
     });
+  var noodleItem = VISIBLE_MENU.filter(function(it){ return it.code === "0600"; })[0] ||
+    {code:"0600", name:"大力車仔麵", price:CART_NOODLE.base, cat:"粉麵飯類"};
+  cartNoodles.forEach(function(n){
+    lines.push({item:noodleItem, qty:n.qty, note:n.note, amount:n.price * n.qty});
+  });
+  return lines;
 }
+function noodleQty(){ return cartNoodles.reduce(function(a,n){ return a+n.qty; },0); }
 function cartTotals(){
   var lines = cartLines(), count = 0, total = 0, i;
   for (i=0;i<lines.length;i++){ count += lines[i].qty; total += lines[i].amount; }
@@ -286,27 +323,25 @@ function renderChips(){
 }
 
 function itemHtml(it){
-  var e = cart[it.code] || {qty:0, notes:{}, free:""};
-  var chips = noteOptions(it).map(function(n){
-    return '<button type="button" class="note-chip" data-note="' + esc(n) +
-      '" aria-pressed="' + !!e.notes[n] + '">' + esc(n) + "</button>";
-  }).join("");
-  return '<article class="item' + (e.qty > 0 ? " in-cart" : "") + '" data-code="' + esc(it.code) + '">' +
+  var e = cart[it.code] || {qty:0, free:""};
+  var qty = it.code === "0600" ? noodleQty() : e.qty;
+  return '<article class="item' + (qty > 0 ? " in-cart" : "") + '" data-code="' + esc(it.code) + '">' +
     '<div class="item-top">' +
-      '<div class="photo" data-photo="' + esc(it.img || ("images/" + it.code + ".jpg")) + '">' + leafSvg() +
+      '<div class="photo"' + (it.img ? ' data-photo="' + esc(it.img) + '"' : "") + '>' + leafSvg() +
         '<span class="pcode">' + esc(it.code) + "</span></div>" +
       '<div class="item-info"><p class="item-name">' + esc(it.name) + "</p>" +
         '<p class="item-meta">編號 ' + esc(it.code) + " · " + esc(it.cat) + "</p>" +
-        '<p class="item-price">$' + it.price + "</p></div>" +
+        '<p class="item-price">$' + it.price + (it.code === "0600" ? " 起" : "") + "</p>" +
+        (it.desc ? '<p class="item-desc">' + esc(it.desc) + "</p>" : "") + "</div>" +
       '<div class="stepper">' +
         '<button type="button" class="minus" aria-label="減少 ' + esc(it.name) + '"' +
-          (e.qty === 0 ? " disabled" : "") + ">−</button>" +
-        '<span class="qty" aria-label="數量">' + e.qty + "</span>" +
+          (qty === 0 ? " disabled" : "") + ">−</button>" +
+        '<span class="qty" aria-label="數量">' + qty + "</span>" +
         '<button type="button" class="plus" aria-label="加入 ' + esc(it.name) + '">+</button>' +
       "</div></div>" +
-    '<div class="note-area"><div class="note-chips">' + chips + "</div>" +
-      '<input type="text" class="free-note" placeholder="其他口味備注（可留空）" value="' +
-        esc(e.free) + '" aria-label="' + esc(it.name) + ' 口味備注"></div>' +
+    (it.code === "0600" ? "" :
+    '<div class="note-area"><input type="text" class="free-note" placeholder="口味備注（自己入，可留空）" value="' +
+        esc(e.free) + '" aria-label="' + esc(it.name) + ' 口味備注"></div>') +
   "</article>";
 }
 
@@ -348,28 +383,66 @@ function bindItems(){
   Array.prototype.forEach.call(document.querySelectorAll(".item"), function(el){
     var code = el.getAttribute("data-code");
     el.querySelector(".plus").addEventListener("click", function(){
+      if (code === "0600"){ openNoodleSheet(); return; }
       cartEntry(code).qty = Math.min(99, cartEntry(code).qty + 1);
       renderMenu(); refreshCartUI();
     });
     el.querySelector(".minus").addEventListener("click", function(){
-      cartEntry(code).qty = Math.max(0, cartEntry(code).qty - 1);
+      if (code === "0600"){
+        var last = cartNoodles[cartNoodles.length-1];
+        if (last){ last.qty--; if (last.qty <= 0) cartNoodles.pop(); }
+      } else cartEntry(code).qty = Math.max(0, cartEntry(code).qty - 1);
       renderMenu(); refreshCartUI();
     });
-    Array.prototype.forEach.call(el.querySelectorAll(".note-chip"), function(chip){
-      chip.addEventListener("click", function(){
-        var n = chip.getAttribute("data-note"), e = cartEntry(code);
-        e.notes[n] = !e.notes[n];
-        chip.setAttribute("aria-pressed", !!e.notes[n]);
-        refreshCartUI();
-      });
-    });
-    el.querySelector(".free-note").addEventListener("input", function(ev){
+    var freeInput = el.querySelector(".free-note");
+    if (freeInput) freeInput.addEventListener("input", function(ev){
       cartEntry(code).free = ev.target.value;
       refreshCartUI();
     });
   });
 }
 
+function noodlePrice(){
+  var total = CART_NOODLE.base + (noodleSel.broth ? noodleSel.broth.price : 0);
+  CART_NOODLE.toppings.forEach(function(t){ if (noodleSel.toppings[t[0]]) total += t[1]; });
+  return total;
+}
+function noodleToppingCount(){ return Object.keys(noodleSel.toppings).filter(function(k){return noodleSel.toppings[k];}).length; }
+function renderNoodleSheet(){
+  $("noodleChoices").innerHTML = CART_NOODLE.noodles.map(function(n){
+    return '<button type="button" class="choice" data-noodle="' + esc(n) + '" aria-pressed="' + (noodleSel.noodle===n) + '">' + esc(n) + '</button>';
+  }).join("");
+  $("brothChoices").innerHTML = CART_NOODLE.broths.map(function(b,i){
+    return '<button type="button" class="choice" data-broth="' + i + '" aria-pressed="' + (noodleSel.broth===b) + '">' + esc(b.name) + (b.price ? " +$"+b.price : "") + '</button>';
+  }).join("");
+  $("toppingChoices").innerHTML = CART_NOODLE.toppings.map(function(t){
+    return '<button type="button" class="choice" data-topping="' + esc(t[0]) + '" aria-pressed="' + !!noodleSel.toppings[t[0]] + '">' + esc(t[0]) + " $" + t[1] + '</button>';
+  }).join("");
+  Array.prototype.forEach.call($("noodleChoices").children,function(btn){btn.addEventListener("click",function(){noodleSel.noodle=btn.getAttribute("data-noodle");renderNoodleSheet();});});
+  Array.prototype.forEach.call($("brothChoices").children,function(btn){btn.addEventListener("click",function(){noodleSel.broth=CART_NOODLE.broths[Number(btn.getAttribute("data-broth"))];renderNoodleSheet();});});
+  Array.prototype.forEach.call($("toppingChoices").children,function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-topping");noodleSel.toppings[n]=!noodleSel.toppings[n];renderNoodleSheet();});});
+  var ok = !!noodleSel.noodle && !!noodleSel.broth && noodleToppingCount() >= 3;
+  $("noodleAdd").disabled = !ok;
+  $("noodlePrice").textContent = "$" + noodlePrice();
+  $("noodleHint").textContent = ok ? "揀齊，可以加入" : ("已揀 " + noodleToppingCount() + " 餸，至少三餸");
+}
+function openNoodleSheet(){
+  noodleSel = {noodle:"", broth:null, toppings:{}};
+  $("noodleNote").value = "";
+  renderNoodleSheet();
+  $("noodleSheet").classList.add("open");
+}
+function addNoodleToCart(){
+  if (!noodleSel.noodle || !noodleSel.broth || noodleToppingCount() < 3) return false;
+  var tops = CART_NOODLE.toppings.filter(function(t){return noodleSel.toppings[t[0]];}).map(function(t){return t[0];});
+  var note = noodleSel.noodle + " " + noodleSel.broth.name + " " + tops.join(" ");
+  var free = $("noodleNote").value.trim();
+  if (free) note += " " + free;
+  cartNoodles.push({qty:1, price:noodlePrice(), note:note});
+  $("noodleSheet").classList.remove("open");
+  renderMenu(); refreshCartUI();
+  return true;
+}
 function refreshCartUI(){
   var t = cartTotals();
   $("cartCount").textContent = t.count ? ("已揀 " + t.count + " 件") : "未揀餸";
@@ -440,8 +513,21 @@ function init(){
   $("closeSheetBtn").addEventListener("click", function(){ $("sheet").classList.remove("open"); });
   $("sheetBackdrop").addEventListener("click", function(){ $("sheet").classList.remove("open"); });
   $("clearBtn").addEventListener("click", function(){
-    cart = {}; renderMenu(); refreshCartUI();
+    cart = {}; cartNoodles = []; renderMenu(); refreshCartUI();
   });
+  $("noodleCancel").addEventListener("click", function(){ $("noodleSheet").classList.remove("open"); });
+  $("noodleBackdrop").addEventListener("click", function(){ $("noodleSheet").classList.remove("open"); });
+  $("noodleAdd").addEventListener("click", addNoodleToCart);
+  ["waBtn","waBtn2"].forEach(function(id){
+    $(id).addEventListener("click", function(){
+      if ($(id).getAttribute("aria-disabled") === "true") return;
+      setTimeout(function(){ $("sheet").classList.remove("open"); $("afterSheet").classList.add("open"); }, 300);
+    });
+  });
+  $("afterClear").addEventListener("click", function(){
+    cart = {}; cartNoodles = []; $("afterSheet").classList.remove("open"); renderMenu(); refreshCartUI();
+  });
+  $("afterKeep").addEventListener("click", function(){ $("afterSheet").classList.remove("open"); });
   loadRemoteMenu();
 }
 document.addEventListener("DOMContentLoaded", init);

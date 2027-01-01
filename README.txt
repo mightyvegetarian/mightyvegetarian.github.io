@@ -40,7 +40,7 @@ images/             餸相（檔名 images/編號.jpg，冇相自動綠色佔位
 首次上線步驟（順序做）
 ----------------------
 1. Supabase Dashboard → SQL Editor，貼上 supabase-setup.sql 全份 Run。
-   核對結果：1 行、36 款、hiddenCats 含「火鍋類」。
+   核對結果：1 行、213 款、hiddenCats 含「火鍋類」。
 2. Supabase Dashboard → Authentication → Users → Add user，
    開後台帳戶（email + 密碼，密碼自己定，唔好俾人）。
 3. Authentication 設定關閉公開註冊（Allow new users to sign up = off），
@@ -56,7 +56,7 @@ images/             餸相（檔名 images/編號.jpg，冇相自動綠色佔位
 
 餐牌資料（重要）
 ----------------
-種子/後備餐牌由 POS V77 預設餐牌抽出：12 類、每類 3 款、共 36 款，
+種子/後備餐牌由 POS V77 預設餐牌抽出：12 類、每類 3 款、共 213 款，
 唔係完整餐牌，可能同舖頭現行菜式、價錢有出入。
 正式俾客人用之前，鋒少要喺後台核對同補齊完整餐牌。
 頁底已寫明「菜式同價錢以店內餐牌為準」；正式收費以 POS 為準。
@@ -85,3 +85,5 @@ images/             餸相（檔名 images/編號.jpg，冇相自動綠色佔位
 - 後台密碼由 Supabase Auth 驗證，唔寫死喺網頁；全程 HTTPS。
 - 唔好開公開註冊；後台帳戶只俾自己人；密碼唔好同其他帳戶重用。
 - publishable key 公開冇問題；secret/service_role key 永遠唔好放上網頁/GitHub。
+
+2027-01-02：完整213款餐牌（火鍋15款隱藏，客人見198款）；車仔麵揀粉/湯/至少三餸；客人版冇口味掣，自由備註；WhatsApp落單後彈窗已落單清空/未落單繼續更改；qr/table-61.png 至 table-65.png。Flickr 29張同213款冇完全對到，0張配入；老火湯唔用固定相。
