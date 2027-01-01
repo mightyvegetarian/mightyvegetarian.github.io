@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>大力素食 落單</title>
+<style>
+:root{
+  --green:#1e7a3c; --green-dark:#145c2b; --green-soft:#e6f4ea;
+  --bg:#f6f8f6; --card:#ffffff; --ink:#1c2a1e; --muted:#5d6f60;
+  --line:#dde7dd; --accent:#f2a007; --danger:#c0392b;
+  --bar-h:76px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10160f; --card:#1a241a; --ink:#eef5ee; --muted:#a7b8a7;
+    --line:#2c3a2c; --green-soft:#1d3320; --green:#2e9e52; --green-dark:#0f3d1e; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  font-size:17px; line-height:1.45;
+  padding-bottom:calc(var(--bar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);}
+header{background:var(--green-dark); color:#fff; padding:18px 16px 14px;}
+header .shop{font-size:28px; font-weight:800; letter-spacing:.06em; margin:0;}
+header .sub{margin:2px 0 0; font-size:14px; opacity:.88;}
+.table-row{display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;}
+.table-badge{background:#fff; color:var(--green-dark); font-size:22px; font-weight:800;
+  padding:6px 18px; border-radius:999px; min-height:44px; display:inline-flex; align-items:center;}
+.table-none{background:var(--accent); color:#3a2a00;}
+.btn{font:inherit; border:0; border-radius:12px; cursor:pointer; min-height:44px; padding:10px 18px; font-weight:700;}
+.btn-ghost{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.5);}
+.btn-green{background:var(--green); color:#fff;}
+.btn-wa{background:#22b358; color:#fff; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;}
+.btn-wa[aria-disabled="true"]{opacity:.45; pointer-events:none;}
+.notice{background:#fff7e0; color:#5c4300; border-bottom:1px solid #f0dfae; padding:10px 16px; font-size:15px;}
+@media (prefers-color-scheme: dark){ .notice{background:#33290d; color:#f3dd9a; border-color:#554612;} }
+.table-form{display:none; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.table-form.open{display:flex;}
+.table-form input{font:inherit; font-size:20px; width:130px; padding:10px 14px; border-radius:12px; border:2px solid #fff; min-height:48px;}
+.searchbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:12px 16px 8px;}
+.searchbar input{width:100%; font:inherit; font-size:18px; padding:13px 16px; border-radius:14px;
+  border:2px solid var(--line); background:var(--card); color:var(--ink); min-height:52px;}
+.searchbar input:focus{outline:3px solid var(--green); outline-offset:1px; border-color:var(--green);}
+.layout{display:flex; align-items:flex-start; gap:0; max-width:960px; margin:0 auto;}
+.chips{position:sticky; top:76px; flex:0 0 92px; width:92px; max-height:calc(100vh - 76px - var(--bar-h) - 24px);
+  overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:0; padding:6px 0 12px 8px;
+  scrollbar-width:thin;}
+.chip{font:inherit; font-size:15px; font-weight:700; min-height:52px; padding:8px 6px; border-radius:12px 0 0 12px;
+  border:0; border-left:4px solid transparent; background:transparent; color:var(--muted); cursor:pointer;
+  text-align:left; line-height:1.3; word-break:break-word;}
+.chip[aria-pressed="true"]{background:var(--card); color:var(--green); border-left-color:var(--green);}
+main{flex:1 1 auto; min-width:0; padding:4px 10px 0 8px;}
+h2.cat{font-size:21px; margin:22px 0 10px; padding-bottom:6px; border-bottom:3px solid var(--green);}
+.item{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px;}
+.item-top{display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;}
+.photo{flex:0 0 68px; width:68px; height:68px; border-radius:12px; overflow:hidden; position:relative;
+  background:linear-gradient(145deg,#2e9e52,#145c2b); color:#dff3e3;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;}
+.photo svg{width:30px; height:30px; opacity:.92;}
+.photo .pcode{font-size:12px; font-weight:700; letter-spacing:.04em;}
+.photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.item-info{flex:1; min-width:0;}
+.item-name{font-size:19px; font-weight:700; margin:0;}
+.item-meta{color:var(--muted); font-size:14px; margin:2px 0 0;}
+.item-price{font-size:19px; font-weight:800; color:var(--green); margin:4px 0 0;}
+.stepper{display:flex; align-items:center; gap:6px; flex:1 1 100%; justify-content:flex-end; padding-top:2px;}
+.stepper button{width:46px; height:46px; border-radius:50%; border:2px solid var(--green);
+  background:var(--card); color:var(--green); font-size:26px; font-weight:800; cursor:pointer; line-height:1;}
+.stepper button.plus{background:var(--green); color:#fff;}
+.stepper button:disabled{opacity:.3;}
+.stepper .qty{min-width:30px; text-align:center; font-size:20px; font-weight:800;}
+.note-area{display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);}
+.item.in-cart .note-area{display:block;}
+.note-chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+.note-chip{font:inherit; font-size:15px; min-height:40px; padding:7px 14px; border-radius:999px;
+  border:1.5px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer;}
+.note-chip[aria-pressed="true"]{background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:700;}
+.note-area input{width:100%; font:inherit; font-size:16px; padding:11px 14px; border-radius:12px;
+  border:1.5px solid var(--line); background:var(--bg); color:var(--ink); min-height:48px;}
+.empty{text-align:center; color:var(--muted); padding:40px 16px; font-size:18px;}
+footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); font-size:14px; text-align:center;}
+.cartbar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--card);
+  border-top:2px solid var(--line);
+  padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  display:flex; align-items:center; gap:10px;}
+.cartbar .sum{flex:1; min-width:0;}
+.cartbar .sum b{font-size:22px; color:var(--green);}
+.cartbar .sum span{display:block; font-size:13px; color:var(--muted);}
+.cartbar .btn{font-size:17px; min-height:54px;}
+.cartbar .btn-wa{flex:0 0 auto; padding:10px 20px;}
+.sheet{position:fixed; inset:0; z-index:40; display:none;}
+.sheet.open{display:block;}
+.sheet .backdrop{position:absolute; inset:0; background:rgba(0,0,0,.5);}
+.sheet .panel{position:absolute; left:0; right:0; bottom:0; max-height:86vh; overflow:auto;
+  background:var(--card); border-radius:20px 20px 0 0;
+  padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+.sheet h3{margin:0 0 4px; font-size:22px;}
+.sheet .hint{color:var(--muted); font-size:15px; margin:0 0 14px;}
+.cart-line{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);}
+.cart-line .cl-info{flex:1; min-width:0;}
+.cart-line .cl-name{font-weight:700; font-size:17px;}
+.cart-line .cl-note{color:var(--muted); font-size:14px;}
+.cart-line .cl-amt{font-weight:800; min-width:64px; text-align:right;}
+.sheet .total-row{display:flex; justify-content:space-between; font-size:21px; font-weight:800; padding:14px 0;}
+.sheet .actions{display:flex; gap:10px; flex-wrap:wrap;}
+.sheet .actions .btn-wa{flex:1; font-size:19px; min-height:58px;}
+.btn-clear{background:var(--bg); color:var(--danger); border:1.5px solid var(--line);}
+.msg-preview{background:var(--green-soft); border-radius:12px; padding:12px 14px; white-space:pre-wrap;
+  font-size:15px; margin:0 0 14px; word-break:break-word;}
+@media (min-width:640px){
+  .chips{flex-basis:132px; width:132px; padding-left:12px;}
+  .chip{font-size:16px; padding:10px 12px;}
+  main{padding:4px 16px 0 12px;}
+  .photo{flex-basis:104px; width:104px; height:104px;}
+  .stepper{flex:0 0 auto; padding-top:6px;}
+}
+@media (max-width:380px){
+  .chips{flex-basis:80px; width:80px; padding-left:4px;}
+  .chip{font-size:14px; padding:8px 4px;}
+  main{padding-right:6px; padding-left:4px;}
+  .item{padding:10px 8px;}
+  .item-name{font-size:17px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <p class="shop">大力素食</p>
+  <p class="sub">掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋</p>
+  <div class="table-row">
+    <span class="table-badge" id="tableBadge">未有枱號</span>
+    <button type="button" class="btn btn-ghost" id="changeTableBtn">改枱號</button>
+  </div>
+  <form class="table-form" id="tableForm">
+    <input id="tableInput" inputmode="numeric" autocomplete="off" placeholder="例如 13" aria-label="枱號">
+    <button type="submit" class="btn btn-green">確定枱號</button>
+  </form>
+</header>
+<div class="notice" id="tableNotice" hidden>請掃枱上嘅 QR code，枱號會自動填好。試用可以撳「改枱號」自己入。</div>
+
+<div class="searchbar">
+  <input id="search" type="search" placeholder="搜尋菜名或編號，例如：雲吞 / 1611" aria-label="搜尋菜名或編號">
+</div>
+<div class="layout">
+<nav class="chips" id="catChips" aria-label="餐牌分類"></nav>
+<main id="menu"></main>
+</div>
+<footer>
+  <p><span id="menuStatus">載入最新餐牌…</span><br>菜式同價錢以店內餐牌為準。<br>撳「WhatsApp 落單」會跳去 WhatsApp，撳埋「傳送」先算落單。</p>
+</footer>
+
+<div class="cartbar">
+  <div class="sum"><span id="cartCount">未揀餸</span><b id="cartTotal">$0</b></div>
+  <button type="button" class="btn btn-green" id="viewCartBtn">睇訂單</button>
+  <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">WhatsApp 落單</a>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="你嘅訂單">
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="panel">
+    <h3 id="sheetTitle">你嘅訂單</h3>
+    <p class="hint">跳去 WhatsApp 之後，撳「傳送」先算落單；唔撳傳送，我哋收唔到㗎。</p>
+    <div id="cartLines"></div>
+    <div class="total-row"><span>合計</span><span id="sheetTotal">$0</span></div>
+    <p class="msg-preview" id="msgPreview"></p>
+    <div class="actions">
+      <button type="button" class="btn btn-clear" id="clearBtn">清空</button>
+      <button type="button" class="btn btn-green" id="closeSheetBtn">繼續揀</button>
+      <a class="btn btn-wa" id="waBtn2" href="#" target="_blank" rel="noopener" aria-disabled="true">WhatsApp 落單</a>
+    </div>
+  </div>
+</div>
+
+<script src="menu-data.js"></script>
+<script>
+"use strict";
+/* ===== 設定 ===== */
+var WHATSAPP_NUMBER = "85261101490"; /* 大力素食公司 WhatsApp（公開宣傳號碼） */
+/* 餐牌先出 menu-data.js 後備版，再向 Supabase 攞最新版（後台改完即同步）。 */
+var _menuData = daliLoadMenu();
+var MENU = _menuData.menu;
+var HIDDEN_CATS = _menuData.hiddenCats;
+var VISIBLE_MENU = MENU.filter(function(it){ return HIDDEN_CATS.indexOf(it.cat) < 0; });
+/* ================ */
+
+var GENERIC_NOTES = ["少辣","走辣","少甜","走蔥","少冰","走冰"];
+var cart = {}; /* code -> {qty, notes:{}, free:""} */
+var tableNo = "";
+var activeCat = "全部";
+var searchText = "";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function parseTable(search){
+  var p = new URLSearchParams(search || "");
+  var raw = p.get("t") || p.get("table") || p.get("枱") || "";
+  return sanitizeTable(raw);
+}
+function sanitizeTable(raw){
+  return String(raw || "").trim().replace(/[<>&"']/g,"").slice(0,10);
+}
+function setTable(t){
+  tableNo = sanitizeTable(t);
+  var badge = $("tableBadge");
+  if (tableNo){
+    badge.textContent = tableNo + " 枱";
+    badge.classList.remove("table-none");
+    $("tableNotice").hidden = true;
+  } else {
+    badge.textContent = "未有枱號";
+    badge.classList.add("table-none");
+    $("tableNotice").hidden = false;
+  }
+  refreshCartUI();
+}
+
+function categories(){
+  var seen = [], i;
+  for (i=0;i<VISIBLE_MENU.length;i++) if (seen.indexOf(VISIBLE_MENU[i].cat) < 0) seen.push(VISIBLE_MENU[i].cat);
+  return seen;
+}
+function noteOptions(item){
+  var out = [], i, all = (item.mods || []).concat(GENERIC_NOTES);
+  for (i=0;i<all.length;i++) if (out.indexOf(all[i]) < 0) out.push(all[i]);
+  return out.slice(0,10);
+}
+function cartEntry(code){
+  if (!cart[code]) cart[code] = {qty:0, notes:{}, free:""};
+  return cart[code];
+}
+function lineNoteText(entry){
+  var parts = Object.keys(entry.notes).filter(function(k){ return entry.notes[k]; });
+  if (entry.free.trim()) parts.push(entry.free.trim());
+  return parts.join(" ");
+}
+function cartLines(){
+  return VISIBLE_MENU.filter(function(it){ return cart[it.code] && cart[it.code].qty > 0; })
+    .map(function(it){
+      var e = cart[it.code];
+      return {item:it, qty:e.qty, note:lineNoteText(e), amount:it.price * e.qty};
+    });
+}
+function cartTotals(){
+  var lines = cartLines(), count = 0, total = 0, i;
+  for (i=0;i<lines.length;i++){ count += lines[i].qty; total += lines[i].amount; }
+  return {count:count, total:total, lines:lines};
+}
+function buildMessage(){
+  var t = cartTotals();
+  var lines = [(tableNo || "?") + "枱"];
+  t.lines.forEach(function(l){
+    var s = l.item.code + " " + l.item.name + " ×" + l.qty;
+    if (l.note) s += " " + l.note;
+    lines.push(s);
+  });
+  lines.push("合計 $" + t.total);
+  return lines.join("\n");
+}
+function waLink(){
+  return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildMessage());
+}
+
+function leafSvg(){
+  return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21c0-6 1-10 6-15-1 8-2 12-6 15Zm0 0c0-4-1-7-5-10 .5 5 1.5 8 5 10Z" fill="currentColor" opacity=".85"/><path d="M12 21V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+}
+
+function renderChips(){
+  var cats = ["全部"].concat(categories());
+  $("catChips").innerHTML = cats.map(function(c){
+    return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' +
+      (c === activeCat) + '">' + esc(c) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call($("catChips").children, function(btn){
+    btn.addEventListener("click", function(){
+      activeCat = btn.getAttribute("data-cat");
+      renderChips(); renderMenu();
+      var active = $("catChips").querySelector('[aria-pressed="true"]');
+      if (active) active.scrollIntoView({block:"nearest"});
+    });
+  });
+}
+
+function itemHtml(it){
+  var e = cart[it.code] || {qty:0, notes:{}, free:""};
+  var chips = noteOptions(it).map(function(n){
+    return '<button type="button" class="note-chip" data-note="' + esc(n) +
+      '" aria-pressed="' + !!e.notes[n] + '">' + esc(n) + "</button>";
+  }).join("");
+  return '<article class="item' + (e.qty > 0 ? " in-cart" : "") + '" data-code="' + esc(it.code) + '">' +
+    '<div class="item-top">' +
+      '<div class="photo" data-photo="' + esc(it.img || ("images/" + it.code + ".jpg")) + '">' + leafSvg() +
+        '<span class="pcode">' + esc(it.code) + "</span></div>" +
+      '<div class="item-info"><p class="item-name">' + esc(it.name) + "</p>" +
+        '<p class="item-meta">編號 ' + esc(it.code) + " · " + esc(it.cat) + "</p>" +
+        '<p class="item-price">$' + it.price + "</p></div>" +
+      '<div class="stepper">' +
+        '<button type="button" class="minus" aria-label="減少 ' + esc(it.name) + '"' +
+          (e.qty === 0 ? " disabled" : "") + ">−</button>" +
+        '<span class="qty" aria-label="數量">' + e.qty + "</span>" +
+        '<button type="button" class="plus" aria-label="加入 ' + esc(it.name) + '">+</button>' +
+      "</div></div>" +
+    '<div class="note-area"><div class="note-chips">' + chips + "</div>" +
+      '<input type="text" class="free-note" placeholder="其他口味備注（可留空）" value="' +
+        esc(e.free) + '" aria-label="' + esc(it.name) + ' 口味備注"></div>' +
+  "</article>";
+}
+
+function loadPhotos(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-photo]"), function(box){
+    var code = box.getAttribute("data-photo");
+    var probe = new Image();
+    probe.onload = function(){
+      var img = document.createElement("img");
+      img.src = probe.src; img.alt = ""; img.loading = "lazy";
+      box.appendChild(img);
+    };
+    probe.src = code;
+  });
+}
+
+function renderMenu(){
+  var q = searchText.trim().toLowerCase();
+  var visible = VISIBLE_MENU.filter(function(it){
+    if (activeCat !== "全部" && it.cat !== activeCat) return false;
+    if (!q) return true;
+    return it.name.toLowerCase().indexOf(q) >= 0 || it.code.toLowerCase().indexOf(q) >= 0;
+  });
+  if (!visible.length){
+    $("menu").innerHTML = '<p class="empty">搵唔到呢款餸，試吓其他菜名或編號。</p>';
+    return;
+  }
+  var html = "", lastCat = null;
+  visible.forEach(function(it){
+    if (it.cat !== lastCat){ html += '<h2 class="cat">' + esc(it.cat) + "</h2>"; lastCat = it.cat; }
+    html += itemHtml(it);
+  });
+  $("menu").innerHTML = html;
+  bindItems();
+  loadPhotos();
+}
+
+function bindItems(){
+  Array.prototype.forEach.call(document.querySelectorAll(".item"), function(el){
+    var code = el.getAttribute("data-code");
+    el.querySelector(".plus").addEventListener("click", function(){
+      cartEntry(code).qty = Math.min(99, cartEntry(code).qty + 1);
+      renderMenu(); refreshCartUI();
+    });
+    el.querySelector(".minus").addEventListener("click", function(){
+      cartEntry(code).qty = Math.max(0, cartEntry(code).qty - 1);
+      renderMenu(); refreshCartUI();
+    });
+    Array.prototype.forEach.call(el.querySelectorAll(".note-chip"), function(chip){
+      chip.addEventListener("click", function(){
+        var n = chip.getAttribute("data-note"), e = cartEntry(code);
+        e.notes[n] = !e.notes[n];
+        chip.setAttribute("aria-pressed", !!e.notes[n]);
+        refreshCartUI();
+      });
+    });
+    el.querySelector(".free-note").addEventListener("input", function(ev){
+      cartEntry(code).free = ev.target.value;
+      refreshCartUI();
+    });
+  });
+}
+
+function refreshCartUI(){
+  var t = cartTotals();
+  $("cartCount").textContent = t.count ? ("已揀 " + t.count + " 件") : "未揀餸";
+  $("cartTotal").textContent = "$" + t.total;
+  var ready = t.count > 0 && !!tableNo;
+  ["waBtn","waBtn2"].forEach(function(id){
+    var a = $(id);
+    a.setAttribute("aria-disabled", !ready);
+    a.href = ready ? waLink() : "#";
+  });
+  if (!tableNo && t.count > 0) $("cartCount").textContent = "已揀 " + t.count + " 件 · 未有枱號";
+  renderSheet(t);
+}
+function renderSheet(t){
+  t = t || cartTotals();
+  $("sheetTitle").textContent = tableNo ? (tableNo + " 枱 · 你嘅訂單") : "你嘅訂單（未有枱號）";
+  if (!t.lines.length){
+    $("cartLines").innerHTML = '<p class="empty">未揀餸，返去餐牌撳 + 加入。</p>';
+  } else {
+    $("cartLines").innerHTML = t.lines.map(function(l){
+      return '<div class="cart-line"><div class="cl-info">' +
+        '<div class="cl-name">' + esc(l.item.code) + " " + esc(l.item.name) + " ×" + l.qty + "</div>" +
+        (l.note ? '<div class="cl-note">' + esc(l.note) + "</div>" : "") +
+        '</div><div class="cl-amt">$' + l.amount + "</div></div>";
+    }).join("");
+  }
+  $("sheetTotal").textContent = "$" + t.total;
+  $("msgPreview").textContent = t.lines.length ? buildMessage() : "（未有訂單內容）";
+}
+
+function applyMenuData(data, statusText){
+  MENU = data.menu;
+  HIDDEN_CATS = data.hiddenCats;
+  VISIBLE_MENU = MENU.filter(function(it){ return HIDDEN_CATS.indexOf(it.cat) < 0; });
+  if(activeCat !== "全部" && categories().indexOf(activeCat) < 0) activeCat = "全部";
+  renderChips(); renderMenu(); refreshCartUI();
+  if(statusText) $("menuStatus").textContent = statusText;
+}
+function loadRemoteMenu(){
+  daliFetchRemoteMenu().then(function(data){
+    daliSaveMenu(data.menu, data.hiddenCats);
+    applyMenuData(data, "餐牌已同步最新版本。");
+  }).catch(function(){
+    $("menuStatus").textContent = "暫時連唔到餐牌伺服器，顯示後備餐牌。";
+  });
+}
+function init(){
+  setTable(parseTable(window.location.search));
+  renderChips();
+  renderMenu();
+  refreshCartUI();
+  $("search").addEventListener("input", function(ev){
+    searchText = ev.target.value; renderMenu();
+  });
+  $("changeTableBtn").addEventListener("click", function(){
+    var f = $("tableForm");
+    f.classList.toggle("open");
+    if (f.classList.contains("open")){ $("tableInput").value = tableNo; $("tableInput").focus(); }
+  });
+  $("tableForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    setTable($("tableInput").value);
+    $("tableForm").classList.remove("open");
+  });
+  $("viewCartBtn").addEventListener("click", function(){
+    refreshCartUI(); $("sheet").classList.add("open");
+  });
+  $("closeSheetBtn").addEventListener("click", function(){ $("sheet").classList.remove("open"); });
+  $("sheetBackdrop").addEventListener("click", function(){ $("sheet").classList.remove("open"); });
+  $("clearBtn").addEventListener("click", function(){
+    cart = {}; renderMenu(); refreshCartUI();
+  });
+  loadRemoteMenu();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

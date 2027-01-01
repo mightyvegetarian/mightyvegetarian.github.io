@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>大力素食 後台</title>
+<style>
+:root{--green:#1e7a3c;--dark:#145c2b;--bg:#f6f8f6;--card:#fff;--ink:#1c2a1e;--line:#dde7dd;--danger:#c0392b;--warn:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;padding:16px}
+h1{font-size:24px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px auto;max-width:980px}
+.warn{background:var(--warn);border:1px solid #f0dfae;border-radius:12px;padding:12px;margin:12px auto;max-width:980px}
+input{font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;width:100%}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:48px;padding:10px 18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.btn{background:var(--green);color:#fff}.btn-ghost{background:#e6f4ea;color:var(--dark)}
+.btn-danger{background:#fdecea;color:var(--danger)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:#5d6f60}
+td.code{width:110px}td.price{width:100px}td.cat{width:170px}td.img{width:190px}td.del{width:76px}
+.cat-toggle{display:inline-flex;gap:8px;align-items:center;background:#e6f4ea;border-radius:999px;padding:8px 14px;margin:4px;font-weight:700}
+.cat-toggle input{width:22px;height:22px;min-height:0}
+#msg{font-weight:700;min-height:24px}
+@media(max-width:760px){table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:2px solid var(--line);padding:10px 0}td.code,td.price,td.cat,td.img,td.del{width:auto}}
+</style>
+</head>
+<body>
+<div class="warn"><b>正式後台。</b>要用 Supabase Auth 帳戶（email + 密碼）登入先改到餐牌，
+改完撳「儲存」會寫入 Supabase，所有客人手機開頁即刻見到新餐牌。
+密碼唔好俾任何人；後台帳戶只開俾自己人。</div>
+
+<section class="card" id="loginCard">
+  <h1>大力素食後台登入</h1>
+  <p>入後台 email 同密碼。</p>
+  <form id="loginForm">
+    <div class="row">
+      <div style="flex:1;min-width:200px"><input type="email" id="email" placeholder="Email" autocomplete="username" required></div>
+      <div style="flex:1;min-width:200px"><input type="password" id="pw" placeholder="密碼" autocomplete="current-password" required></div>
+      <button class="btn" id="loginBtn" type="submit">登入</button>
+    </div>
+  </form>
+  <p id="loginMsg" style="color:var(--danger);font-weight:700"></p>
+</section>
+
+<section class="card" id="adminCard" hidden>
+  <h1>餐牌後台</h1>
+  <p id="whoami"></p>
+  <p>改餸名、價錢、編號、分類、相片路徑；分類開關控制客人見唔見到（例如火鍋開返）。改完撳儲存先會同步去客人頁。</p>
+  <h2>分類開關（剔 = 客人見到）</h2>
+  <div id="catToggles"></div>
+  <h2>餸菜</h2>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn-ghost" id="addBtn" type="button">＋ 加餸</button>
+    <button class="btn" id="saveBtn" type="button">儲存去 Supabase</button>
+    <button class="btn-ghost" id="reloadBtn" type="button">重新載入雲端餐牌</button>
+    <button class="btn-ghost" id="resetBtn" type="button">還原預設餐牌</button>
+    <button class="btn-ghost" id="exportBtn" type="button">匯出餐牌 JSON</button>
+    <a href="index.html?t=61" target="_blank" rel="noopener">開客人頁試（61枱）</a>
+    <button class="btn-ghost" id="logoutBtn" type="button">登出</button>
+  </div>
+  <p id="msg"></p>
+  <table>
+    <thead><tr><th>編號</th><th>菜名</th><th>價錢 $</th><th>分類</th><th>相片路徑（可留空）</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="saveBtn2" type="button">儲存去 Supabase</button>
+  </div>
+</section>
+
+<script src="menu-data.js"></script>
+<script>
+"use strict";
+/* 正式後台：Supabase Auth 登入，儲存經 REST PATCH menu_data（RLS 把關）。
+   登入 session 只存 sessionStorage，閂分頁就冇。 */
+var SESSION_KEY = "dali_admin_session_v1";
+var state = daliLoadMenu();
+var session = null;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function catsOf(menu){ var out=[]; menu.forEach(function(it){ if(out.indexOf(it.cat)<0) out.push(it.cat); }); return out; }
+function setMsg(text, isError){
+  $("msg").style.color = isError ? "var(--danger)" : "var(--green)";
+  $("msg").textContent = text;
+}
+function saveSession(s){
+  session = s;
+  try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }catch(e){}
+}
+function clearSession(){
+  session = null;
+  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+}
+function loadStoredSession(){
+  try{
+    var s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    if(s && s.access_token) return s;
+  }catch(e){}
+  return null;
+}
+function sessionFresh(s){
+  return s && s.expires_at && (s.expires_at * 1000 > Date.now() + 60000);
+}
+function ensureFreshSession(){
+  if(sessionFresh(session)) return Promise.resolve(session);
+  if(session && session.refresh_token){
+    return daliAdminRefresh(session.refresh_token).then(function(s){
+      saveSession(s); return s;
+    });
+  }
+  return Promise.reject(new Error("登入已過期，請重新登入"));
+}
+function showAdmin(){
+  $("loginCard").hidden = true;
+  $("adminCard").hidden = false;
+  $("whoami").textContent = session && session.email ? ("已登入：" + session.email) : "已登入";
+  render();
+}
+function showLogin(msg){
+  clearSession();
+  $("adminCard").hidden = true;
+  $("loginCard").hidden = false;
+  if(msg) $("loginMsg").textContent = msg;
+}
+function loadRemote(){
+  setMsg("載入雲端餐牌緊…");
+  return ensureFreshSession().then(function(s){
+    return daliFetchRemoteMenu(s.access_token);
+  }).then(function(data){
+    state = data;
+    daliSaveMenu(state.menu, state.hiddenCats);
+    render();
+    setMsg("已載入雲端餐牌（共 " + state.menu.length + " 款）。");
+  }).catch(function(err){
+    state = daliLoadMenu();
+    render();
+    setMsg("載入唔到雲端餐牌（" + err.message + "），而家顯示本機後備版；儲存之前請確認雲端正常，唔好覆蓋錯。", true);
+  });
+}
+$("loginForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var email = $("email").value.trim(), pw = $("pw").value;
+  $("loginBtn").disabled = true;
+  $("loginMsg").textContent = "";
+  daliAdminLogin(email, pw).then(function(s){
+    saveSession(s);
+    $("pw").value = "";
+    showAdmin();
+    return loadRemote();
+  }).catch(function(err){
+    $("loginMsg").textContent = "登入唔到：" + err.message;
+  }).then(function(){ $("loginBtn").disabled = false; });
+});
+$("logoutBtn").addEventListener("click", function(){ showLogin("已登出。"); });
+function render(){
+  var cats = catsOf(state.menu);
+  $("catToggles").innerHTML = cats.map(function(c){
+    var on = state.hiddenCats.indexOf(c) < 0;
+    return '<label class="cat-toggle"><input type="checkbox" data-cat="'+esc(c)+'"'+(on?" checked":"")+'>'+esc(c)+'</label>';
+  }).join("");
+  Array.prototype.forEach.call($("catToggles").querySelectorAll("input"), function(cb){
+    cb.addEventListener("change", function(){
+      var c = cb.getAttribute("data-cat");
+      if(cb.checked) state.hiddenCats = state.hiddenCats.filter(function(x){return x!==c;});
+      else if(state.hiddenCats.indexOf(c)<0) state.hiddenCats.push(c);
+    });
+  });
+  $("rows").innerHTML = state.menu.map(function(it,i){
+    return "<tr data-i='"+i+"'>"+
+      "<td class='code'><input data-f='code' value='"+esc(it.code)+"' aria-label='編號'></td>"+
+      "<td><input data-f='name' value='"+esc(it.name)+"' aria-label='菜名'></td>"+
+      "<td class='price'><input data-f='price' type='number' min='0' step='1' value='"+esc(it.price)+"' aria-label='價錢'></td>"+
+      "<td class='cat'><input data-f='cat' value='"+esc(it.cat)+"' list='catList' aria-label='分類'></td>"+
+      "<td class='img'><input data-f='img' value='"+esc(it.img||"")+"' placeholder='images/"+esc(it.code)+".jpg' aria-label='相片路徑'></td>"+
+      "<td class='del'><button type='button' class='btn-danger' data-del='"+i+"'>刪餸</button></td></tr>";
+  }).join("") + "<datalist id='catList'>"+cats.map(function(c){return "<option value='"+esc(c)+"'>";}).join("")+"</datalist>";
+  Array.prototype.forEach.call($("rows").querySelectorAll("[data-del]"), function(btn){
+    btn.addEventListener("click", function(){
+      collect();
+      state.menu.splice(Number(btn.getAttribute("data-del")),1);
+      render();
+      setMsg("已刪，撳儲存先正式生效。");
+    });
+  });
+}
+function collect(){
+  Array.prototype.forEach.call($("rows").querySelectorAll("tr[data-i]"), function(tr){
+    var it = state.menu[Number(tr.getAttribute("data-i"))];
+    Array.prototype.forEach.call(tr.querySelectorAll("input[data-f]"), function(inp){
+      var f = inp.getAttribute("data-f");
+      if(f==="price") it.price = Number(inp.value);
+      else it[f] = inp.value.trim();
+    });
+    if(!it.img) delete it.img;
+    if(!Array.isArray(it.mods)) it.mods = [];
+  });
+}
+function validate(){
+  var seen = {}, err = "";
+  state.menu.forEach(function(it){
+    if(!it.code || !it.name || !it.cat) err = "有餸未填編號、菜名或分類。";
+    if(seen[it.code]) err = "編號重複：" + it.code;
+    seen[it.code] = true;
+    if(!(it.price >= 0)) err = "價錢唔啱：" + it.code;
+  });
+  return err;
+}
+function save(){
+  collect();
+  var err = validate();
+  if(err){ setMsg(err, true); return; }
+  $("saveBtn").disabled = true; $("saveBtn2").disabled = true;
+  setMsg("儲存去 Supabase 緊…");
+  ensureFreshSession().then(function(s){
+    return daliAdminUpdateMenu(s.access_token, state.menu, state.hiddenCats);
+  }).then(function(data){
+    state = data;
+    daliSaveMenu(state.menu, state.hiddenCats);
+    render();
+    setMsg("儲存咗去 Supabase（共 " + state.menu.length + " 款）。客人重新開頁就見到新餐牌。");
+  }).catch(function(err){
+    if(err.status === 401 || /過期|JWT|token/i.test(err.message)){
+      showLogin("登入已過期，請重新登入再儲存。");
+    } else {
+      setMsg("儲存唔到：" + err.message, true);
+    }
+  }).then(function(){
+    $("saveBtn").disabled = false; $("saveBtn2").disabled = false;
+  });
+}
+$("saveBtn").addEventListener("click", save);
+$("saveBtn2").addEventListener("click", save);
+$("reloadBtn").addEventListener("click", function(){ loadRemote(); });
+$("addBtn").addEventListener("click", function(){
+  collect();
+  state.menu.push({code:"",name:"新餸",price:0,cat:catsOf(state.menu)[0]||"其他",mods:[]});
+  render();
+  setMsg("加咗新餸，填好編號菜名價錢再撳儲存。");
+});
+$("resetBtn").addEventListener("click", function(){
+  if(!confirm("還原做預設餐牌？撳儲存之後先會覆蓋雲端。")) return;
+  state = daliDefaultMenuData();
+  render();
+  setMsg("已還原預設餐牌（火鍋收埋），撳儲存先正式生效。");
+});
+$("exportBtn").addEventListener("click", function(){
+  collect();
+  var blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "dali-menu.json"; a.click();
+  URL.revokeObjectURL(a.href);
+});
+/* 開頁：如果分頁仲有未過期登入，直接入後台並載入雲端餐牌。 */
+session = loadStoredSession();
+if(session){
+  ensureFreshSession().then(function(){
+    showAdmin();
+    return loadRemote();
+  }).catch(function(){ showLogin(""); });
+}
+</script>
+</body>
+</html>
