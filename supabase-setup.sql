@@ -101,7 +101,8 @@ values (1, $dali$
       "name": "蜜汁脆蟮(含蛋)",
       "price": 98,
       "cat": "廚師推介",
-      "mods": []
+      "mods": [],
+      "img": "images/1625.jpg"
     },
     {
       "code": "1629",
