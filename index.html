@@ -150,7 +150,7 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
   <div class="lang-toggle" role="group" aria-label="Language / 語言">
     <button type="button" id="langZh" aria-pressed="true">中文</button><button type="button" id="langEn" aria-pressed="false">EN</button>
   </div></div>
-  <div class="table-row">
+  <div class="table-row" id="tableRow">
     <span class="table-badge" id="tableBadge">未有枱號</span>
     <button type="button" class="btn btn-ghost" id="changeTableBtn">改枱號</button>
   </div>
@@ -279,6 +279,10 @@ function sanitizeTable(raw){
 function setTable(tableValue){
   tableNo = sanitizeTable(tableValue);
   var badge = $("tableBadge");
+  /* 英文版專俾外國客人，唔使改枱號：收起改枱掣同提示；冇枱號時成行收起。 */
+  $("tableRow").style.display = (lang === "en" && !tableNo) ? "none" : "";
+  $("changeTableBtn").style.display = lang === "en" ? "none" : "";
+  if (lang === "en") $("tableForm").classList.remove("open");
   if (tableNo){
     badge.textContent = t("table")(tableNo);
     badge.classList.remove("table-none");
@@ -286,7 +290,7 @@ function setTable(tableValue){
   } else {
     badge.textContent = t("noTable");
     badge.classList.add("table-none");
-    $("tableNotice").hidden = false;
+    $("tableNotice").hidden = lang === "en";
   }
   refreshCartUI();
 }
@@ -322,7 +326,7 @@ function cartTotals(){
 }
 function buildMessage(){
   var t = cartTotals();
-  var lines = [(tableNo || "?") + "枱"];
+  var lines = [tableNo ? tableNo + "枱" : "英文餐牌（冇枱號）"];
   t.lines.forEach(function(l){
     var s = l.item.code + " " + l.item.name + " ×" + l.qty;
     if (l.note) s += " " + l.note;
@@ -513,18 +517,18 @@ function refreshCartUI(){
   var t = cartTotals();
   $("cartCount").textContent = t.count ? TEXT[lang].selected(t.count) : TEXT[lang].noItems;
   $("cartTotal").textContent = "$" + t.total;
-  var ready = t.count > 0 && !!tableNo;
+  var ready = t.count > 0 && (!!tableNo || lang === "en");
   ["waBtn","waBtn2"].forEach(function(id){
     var a = $(id);
     a.setAttribute("aria-disabled", !ready);
     a.href = ready ? waLink() : "#";
   });
-  if (!tableNo && t.count > 0) $("cartCount").textContent = TEXT[lang].selectedNoTable(t.count);
+  if (!tableNo && t.count > 0 && lang !== "en") $("cartCount").textContent = TEXT[lang].selectedNoTable(t.count);
   renderSheet(t);
 }
 function renderSheet(t){
   t = t || cartTotals();
-  $("sheetTitle").textContent = tableNo ? TEXT[lang].orderTable(tableNo) : TEXT[lang].orderNoTable;
+  $("sheetTitle").textContent = tableNo ? TEXT[lang].orderTable(tableNo) : (lang === "en" ? TEXT.en.yourOrder : TEXT.zh.orderNoTable);
   if (!t.lines.length){
     $("cartLines").innerHTML = '<p class="empty">' + TEXT[lang].emptyCart + '</p>';
   } else {
