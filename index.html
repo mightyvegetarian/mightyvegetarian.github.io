@@ -324,13 +324,27 @@ function cartTotals(){
   for (i=0;i<lines.length;i++){ count += lines[i].qty; total += lines[i].amount; }
   return {count:count, total:total, lines:lines};
 }
+function enNameOf(it){
+  if (it.en) return it.en;
+  if (typeof DEFAULT_MENU !== "undefined"){
+    for (var i=0;i<DEFAULT_MENU.length;i++)
+      if (DEFAULT_MENU[i].code === it.code) return DEFAULT_MENU[i].en || "";
+  }
+  return "";
+}
 function buildMessage(){
   var t = cartTotals();
-  var lines = [tableNo ? tableNo + "枱" : "英文餐牌（冇枱號）"];
+  /* 英文版入單中英對照：中文行俾姐姐入POS，英文行俾外國客人對單。 */
+  var lines = [tableNo ? tableNo + "枱" + (lang === "en" ? "（英文餐牌）" : "") : "英文餐牌（冇枱號）"];
   t.lines.forEach(function(l){
     var s = l.item.code + " " + l.item.name + " ×" + l.qty;
     if (l.note) s += " " + l.note;
     lines.push(s);
+    if (lang === "en"){
+      var en = enNameOf(l.item);
+      if (l.noteEn && l.noteEn !== l.note) en += (en ? " / " : "") + l.noteEn;
+      if (en) lines.push(en);
+    }
   });
   return lines.join("\n");
 }
