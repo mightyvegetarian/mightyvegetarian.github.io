@@ -147,7 +147,7 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
   <div class="header-top"><div>
   <p class="shop" id="shopName">大力素食</p>
   <p class="sub" id="shopSub">掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋</p></div>
-  <div class="lang-toggle" role="group" aria-label="Language / 語言">
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 語言">
     <button type="button" id="langZh" aria-pressed="true">中文</button><button type="button" id="langEn" aria-pressed="false">EN</button>
   </div></div>
   <div class="table-row" id="tableRow">
@@ -229,14 +229,21 @@ footer{max-width:760px; margin:26px auto 0; padding:0 16px; color:var(--muted); 
 /* ===== 設定 ===== */
 var WHATSAPP_NUMBER = "85261101490"; /* 大力素食公司 WhatsApp（公開宣傳號碼） */
 var lang = "zh";
+/* 英文餐牌QR（?lang=en、冇枱號）專俾外國客人：鎖英文、冇得轉中文、唔使入枱號。
+   枱QR（有枱號）可以中英切換，但冇得改枱號。 */
+var LOCKED_EN = false;
 try{
-  var _langParam = new URLSearchParams(window.location.search).get("lang");
+  var _params = new URLSearchParams(window.location.search);
+  var _langParam = _params.get("lang");
+  var _tableParam = _params.get("t") || _params.get("table") || _params.get("枱") || "";
   if(_langParam === "en" || _langParam === "zh") lang = _langParam;
   else if(localStorage.getItem("dali_lang") === "en") lang = "en";
+  LOCKED_EN = (_langParam === "en" && !_tableParam);
+  if(LOCKED_EN) lang = "en";
 }catch(e){}
 var TEXT = {
- zh:{title:"大力素食 落單",shop:"大力素食",sub:"掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋",noTable:"未有枱號",table:function(n){return n+" 枱";},changeTable:"改枱號",confirmTable:"確定枱號",tablePlaceholder:"例如 13",tableNotice:"請掃枱上嘅 QR code，枱號會自動填好。試用可以撳「改枱號」自己入。",search:"搜尋菜名或編號，例如：雲吞 / 1611",all:"全部",code:"編號",from:" 起",note:"口味備注（自己入，可留空）",notFound:"搵唔到呢款餸，試吓其他菜名或編號。",loading:"載入最新餐牌…",synced:"餐牌已同步最新版本。",fallback:"暫時連唔到餐牌伺服器，顯示後備餐牌。",footer1:"菜式同價錢以店內餐牌為準。",footer2:"撳「WhatsApp 落單」會跳去 WhatsApp，撳埋「傳送」先算落單。",noItems:"未揀餸",viewOrder:"睇訂單",waOrder:"WhatsApp 落單",yourOrder:"你嘅訂單",sheetHint:"跳去 WhatsApp 之後，撳「傳送」先算落單；唔撳傳送，我哋收唔到㗎。",total:"合計",clear:"清空",continueChoosing:"繼續揀",emptyCart:"未揀餸，返去餐牌撳 + 加入。",noOrder:"（未有訂單內容）",selected:function(n){return "已揀 "+n+" 件";},selectedNoTable:function(n){return "已揀 "+n+" 件 · 未有枱號";},orderTable:function(n){return n+" 枱 · 你嘅訂單";},orderNoTable:"你嘅訂單（未有枱號）",noodleTitle:"大力車仔麵",noodleHintText:"揀粉、湯同至少三份餸，先入到購物車。每款餸用 −／＋ 揀份數，唔封頂。底價 $15，餸同湯底另計。",noodles:"粉麵",broth:"湯底",toppings:"餸料（至少三份，可重複揀同一款）",noodleNote:"其他口味備注（可留空）",notReady:"未揀齊",cancel:"取消",addCart:"加入購物車",ready:"揀齊，可以加入",chosen:function(n){return "已揀 "+n+" 份餸，至少三份";},afterTitle:"落咗單未？",afterHint:"去 WhatsApp 撳埋「傳送」先算落單。",afterClear:"已落單，清空",afterKeep:"未落單，繼續更改",minus:"減少 ",plus:"加入 ",qty:"數量",noteFor:" 口味備注",portionMinus:" 減一份",portionPlus:" 加一份",portions:" 份"},
- en:{title:"Mighty Vegetarian – Order",shop:"Mighty Vegetarian",sub:"Scan to order · Choose your dishes and send them to us on WhatsApp",noTable:"No table number",table:function(n){return "Table "+n;},changeTable:"Change table",confirmTable:"Confirm table",tablePlaceholder:"e.g. 13",tableNotice:"Please scan the QR code on your table and the table number will be filled in automatically. For testing, tap “Change table” to enter it yourself.",search:"Search dish name or code, e.g. wontons / 1611",all:"All",code:"Code",from:" from",note:"Taste notes (optional)",notFound:"No dish found. Try another dish name or code.",loading:"Loading the latest menu…",synced:"Menu synced to the latest version.",fallback:"Cannot reach the menu server right now. Showing the backup menu.",footer1:"Dishes and prices are subject to the in-store menu.",footer2:"Tap “Order on WhatsApp”, then tap Send in WhatsApp to place your order.",noItems:"No dishes selected",viewOrder:"View order",waOrder:"Order on WhatsApp",yourOrder:"Your order",sheetHint:"After WhatsApp opens, tap Send to place your order. If you do not tap Send, we will not receive it.",total:"Total",clear:"Clear",continueChoosing:"Continue choosing",emptyCart:"No dishes selected yet. Go back to the menu and tap + to add.",noOrder:"(No order yet)",selected:function(n){return n+" item(s) selected";},selectedNoTable:function(n){return n+" item(s) selected · No table number";},orderTable:function(n){return "Table "+n+" · Your order";},orderNoTable:"Your order (no table number)",noodleTitle:"Mighty Cart Noodles",noodleHintText:"Choose noodles, broth and at least 3 topping portions before adding to cart. Use − / + for each topping; there is no maximum. Base price $15; broth and toppings are extra.",noodles:"Noodles",broth:"Broth",toppings:"Toppings (at least 3 portions; repeats allowed)",noodleNote:"Other taste notes (optional)",notReady:"Not complete yet",cancel:"Cancel",addCart:"Add to cart",ready:"Ready to add",chosen:function(n){return n+" topping portion(s) chosen; at least 3 required";},afterTitle:"Have you placed your order?",afterHint:"Tap Send in WhatsApp to place your order.",afterClear:"Order sent – clear cart",afterKeep:"Not sent – keep editing",minus:"Decrease ",plus:"Add ",qty:"Quantity",noteFor:" taste notes",portionMinus:" one portion less",portionPlus:" one portion more",portions:" portion(s)"}
+ zh:{title:"大力素食 落單",shop:"大力素食",sub:"掃碼落單 · 揀好餸撳 WhatsApp 傳送俾我哋",noTable:"未有枱號",table:function(n){return n+" 枱";},changeTable:"改枱號",confirmTable:"確定枱號",tablePlaceholder:"例如 13",tableNotice:"請掃枱上嘅 QR code，枱號會自動填好。",search:"搜尋菜名或編號，例如：雲吞 / 1611",all:"全部",code:"編號",from:" 起",note:"口味備注（自己入，可留空）",notFound:"搵唔到呢款餸，試吓其他菜名或編號。",loading:"載入最新餐牌…",synced:"餐牌已同步最新版本。",fallback:"暫時連唔到餐牌伺服器，顯示後備餐牌。",footer1:"菜式同價錢以店內餐牌為準。",footer2:"撳「WhatsApp 落單」會跳去 WhatsApp，撳埋「傳送」先算落單。",noItems:"未揀餸",viewOrder:"睇訂單",waOrder:"WhatsApp 落單",yourOrder:"你嘅訂單",sheetHint:"跳去 WhatsApp 之後，撳「傳送」先算落單；唔撳傳送，我哋收唔到㗎。",total:"合計",clear:"清空",continueChoosing:"繼續揀",emptyCart:"未揀餸，返去餐牌撳 + 加入。",noOrder:"（未有訂單內容）",selected:function(n){return "已揀 "+n+" 件";},selectedNoTable:function(n){return "已揀 "+n+" 件 · 未有枱號";},orderTable:function(n){return n+" 枱 · 你嘅訂單";},orderNoTable:"你嘅訂單（未有枱號）",noodleTitle:"大力車仔麵",noodleHintText:"揀粉、湯同至少三份餸，先入到購物車。每款餸用 −／＋ 揀份數，唔封頂。底價 $15，餸同湯底另計。",noodles:"粉麵",broth:"湯底",toppings:"餸料（至少三份，可重複揀同一款）",noodleNote:"其他口味備注（可留空）",notReady:"未揀齊",cancel:"取消",addCart:"加入購物車",ready:"揀齊，可以加入",chosen:function(n){return "已揀 "+n+" 份餸，至少三份";},afterTitle:"落咗單未？",afterHint:"去 WhatsApp 撳埋「傳送」先算落單。",afterClear:"已落單，清空",afterKeep:"未落單，繼續更改",minus:"減少 ",plus:"加入 ",qty:"數量",noteFor:" 口味備注",portionMinus:" 減一份",portionPlus:" 加一份",portions:" 份"},
+ en:{title:"Mighty Vegetarian – Order",shop:"Mighty Vegetarian",sub:"Scan to order · Choose your dishes and send them to us on WhatsApp",noTable:"No table number",table:function(n){return "Table "+n;},changeTable:"Change table",confirmTable:"Confirm table",tablePlaceholder:"e.g. 13",tableNotice:"Please scan the QR code on your table and the table number will be filled in automatically.",search:"Search dish name or code, e.g. wontons / 1611",all:"All",code:"Code",from:" from",note:"Taste notes (optional)",notFound:"No dish found. Try another dish name or code.",loading:"Loading the latest menu…",synced:"Menu synced to the latest version.",fallback:"Cannot reach the menu server right now. Showing the backup menu.",footer1:"Dishes and prices are subject to the in-store menu.",footer2:"Tap “Order on WhatsApp”, then tap Send in WhatsApp to place your order.",noItems:"No dishes selected",viewOrder:"View order",waOrder:"Order on WhatsApp",yourOrder:"Your order",sheetHint:"After WhatsApp opens, tap Send to place your order. If you do not tap Send, we will not receive it.",total:"Total",clear:"Clear",continueChoosing:"Continue choosing",emptyCart:"No dishes selected yet. Go back to the menu and tap + to add.",noOrder:"(No order yet)",selected:function(n){return n+" item(s) selected";},selectedNoTable:function(n){return n+" item(s) selected · No table number";},orderTable:function(n){return "Table "+n+" · Your order";},orderNoTable:"Your order (no table number)",noodleTitle:"Mighty Cart Noodles",noodleHintText:"Choose noodles, broth and at least 3 topping portions before adding to cart. Use − / + for each topping; there is no maximum. Base price $15; broth and toppings are extra.",noodles:"Noodles",broth:"Broth",toppings:"Toppings (at least 3 portions; repeats allowed)",noodleNote:"Other taste notes (optional)",notReady:"Not complete yet",cancel:"Cancel",addCart:"Add to cart",ready:"Ready to add",chosen:function(n){return n+" topping portion(s) chosen; at least 3 required";},afterTitle:"Have you placed your order?",afterHint:"Tap Send in WhatsApp to place your order.",afterClear:"Order sent – clear cart",afterKeep:"Not sent – keep editing",minus:"Decrease ",plus:"Add ",qty:"Quantity",noteFor:" taste notes",portionMinus:" one portion less",portionPlus:" one portion more",portions:" portion(s)"}
 };
 var CAT_EN={"廚師推介":"Chef's Recommendations","精美小菜":"Signature Dishes","精美小菜(天然食材)":"Signature Dishes (Natural Ingredients)","香炸類":"Deep-fried","翅湯羹":"Soups","粉麵飯類":"Noodles & Rice","午市套餐":"Lunch Sets","下午茶":"Afternoon Tea","齋鹵味":"Vegetarian Braised Items","各式飲品":"Drinks","多人套餐":"Group Sets","火鍋類":"Hot Pot"};
 function t(k){ return TEXT[lang][k]; }
@@ -279,10 +286,11 @@ function sanitizeTable(raw){
 function setTable(tableValue){
   tableNo = sanitizeTable(tableValue);
   var badge = $("tableBadge");
-  /* 英文版專俾外國客人，唔使改枱號：收起改枱掣同提示；冇枱號時成行收起。 */
+  /* 冇得改枱號：枱號由枱QR決定。英文餐牌鎖英文，收起語言切換同枱號行。 */
+  $("langToggle").style.display = LOCKED_EN ? "none" : "";
   $("tableRow").style.display = (lang === "en" && !tableNo) ? "none" : "";
-  $("changeTableBtn").style.display = lang === "en" ? "none" : "";
-  if (lang === "en") $("tableForm").classList.remove("open");
+  $("changeTableBtn").style.display = "none";
+  $("tableForm").classList.remove("open");
   if (tableNo){
     badge.textContent = t("table")(tableNo);
     badge.classList.remove("table-none");
@@ -607,6 +615,7 @@ function applyLang(){
   setTable(tableNo); renderChips(); renderMenu(); refreshCartUI();
 }
 function setLang(next){
+  if (LOCKED_EN) return;
   lang = next === "en" ? "en" : "zh";
   try{ localStorage.setItem("dali_lang", lang); }catch(e){}
   applyLang();
