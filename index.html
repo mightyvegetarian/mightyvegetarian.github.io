@@ -386,12 +386,30 @@ function loadPhotos(){
   });
 }
 
+function searchMatches(it, q){
+  var simp = {"烧":"燒","榄":"欖","云":"雲","鸡":"雞","鸭":"鴨","鱼":"魚","虾":"蝦","猪":"豬","饭":"飯","面":"麵","汤":"湯","饺":"餃","肠":"腸","罗":"羅","卜":"蔔"};
+  var hay = (it.code + " " + it.name + " " + (it.en || "") + " " + it.cat + " " +
+    catName(it.cat) + " " + (it.desc || "") + " " + (it.descEn || "")).toLowerCase();
+  var units = [], cur = "";
+  for (var i = 0; i < q.length; i++){
+    var ch = simp[q[i]] || q[i];
+    if (/[\u3400-\u9fff]/.test(ch)){
+      if (cur){ units.push(cur); cur = ""; }
+      units.push(ch);
+    } else if (/[a-z0-9]/.test(ch)){
+      cur += ch;
+    } else if (cur){ units.push(cur); cur = ""; }
+  }
+  if (cur) units.push(cur);
+  return units.length > 0 && units.every(function(u){ return hay.indexOf(u) >= 0; });
+}
+
 function renderMenu(){
   var q = searchText.trim().toLowerCase();
   var visible = VISIBLE_MENU.filter(function(it){
+    if (q) return searchMatches(it, q);
     if (activeCat !== "全部" && it.cat !== activeCat) return false;
-    if (!q) return true;
-    return it.name.toLowerCase().indexOf(q) >= 0 || (it.en || "").toLowerCase().indexOf(q) >= 0 || it.code.toLowerCase().indexOf(q) >= 0;
+    return true;
   });
   if (!visible.length){
     $("menu").innerHTML = '<p class="empty">' + t("notFound") + '</p>';
